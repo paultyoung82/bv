@@ -210,6 +210,37 @@ body.dark{scrollbar-color:#2A3450 #0F1830;}
   #tlToggle{display:inline-flex;}
   #timelineWrap.tlhide{display:none;}
 }
+/* Wide timeline: at 1280px+ the Notes panel is docked on the right (12px edge + 216px panel).
+   The timeline grows past the 780px column, centered on the page, with the same clearance
+   on both sides so it never runs under Notes (gutter = 12 + 216 + 20px gap).
+   --pagew is the page width without the scrollbar, set from JS (falls back to 100vw). */
+@media(min-width:1280px){
+  #timelineWrap{--tlgut:248px; --tlw:max(100%, calc(var(--pagew, 100vw) - 2 * var(--tlgut)));
+    width:var(--tlw); margin-left:calc((100% - var(--tlw)) / 2);}
+  body.viewer #timelineWrap{--tlgut:14px;}   /* view-only login has no Notes panel */
+}
+/* parcels (several cargoes on one vessel / tow) */
+.ptabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+.ptab{border:1px solid var(--line); background:#fff; border-radius:20px; padding:7px 13px; font-size:13px; color:var(--ink); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+.ptab.on{background:var(--navy); border-color:var(--red); color:#fff; font-weight:600;}
+.ptab.add{color:var(--deep); border-style:dashed; font-weight:600;}
+.psel{margin-left:8px; font-family:'Inter',sans-serif; font-size:11.5px; font-weight:600; color:var(--deep); background:#fff; border:1px solid var(--line); border-radius:8px; padding:3px 6px; max-width:190px; min-width:0; cursor:pointer;}
+@media(max-width:560px){   /* phone: the parcel picker takes its own line under the section title */
+  .card-h:has(.psel){flex-wrap:wrap; row-gap:6px;}
+  .card-h .psel{order:9; margin-left:0; max-width:none; flex:1 1 100%; padding:5px 8px; font-size:12.5px;}
+}
+.tgrp{display:flex; align-items:center; gap:8px; font-family:'Archivo',sans-serif; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--deep); padding-bottom:6px; margin:2px 0 10px; border-bottom:1px solid var(--line);}
+.tgrp .btn{margin-left:auto; text-transform:none; letter-spacing:0; font-family:'Inter',sans-serif;}
+.tgrp + .grid-times{margin-bottom:18px;}
+.pchips{display:flex; flex-wrap:wrap; gap:6px;}
+.pchips .toggle{padding:5px 11px; font-size:12.5px;}
+.doc-ph{background:#EEF2FA; border-left:3px solid #101E42; padding:6px 10px; font-family:'Archivo',sans-serif; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#101E42; margin-bottom:6px;}
+.doc-pmeta{font-size:12px; color:#5A6A8C; margin:0 0 4px; display:flex; flex-wrap:wrap; gap:2px 18px;}
+.doc-pmeta b{color:#17203A; font-weight:500;}
+.doc-sub{font-family:'Archivo',sans-serif; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#D6152C; margin:10px 0 5px;}
+body.dark .ptab{background:#1D2A4A; color:#E7ECF5; border-color:#2A3450;}
+body.dark .ptab.on{background:var(--navy); border-color:var(--red); color:#fff;}
+body.dark .psel{background:#16203A; color:var(--ink); border-color:var(--line);}
 /* notes */
 .notecard{border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:8px; background:#FBFCFE;}
 .notecard.pinned{border-color:var(--navy); background:#EDF3FC;}
@@ -413,6 +444,12 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
       </div>
     </div>
     <div class="card">
+      <div class="dsec" id="dsecParcels">
+      <div class="card-h"><h2>Parcels</h2><span class="tag" id="parcelTag"></span><span class="chev">&#9662;</span></div>
+      <div class="card-b"><div id="secParcels"></div></div>
+      </div>
+    </div>
+    <div class="card">
       <div class="dsec" id="dsecEmail">
       <div class="card-h"><h2>Email</h2><span class="chev" style="margin-left:auto">&#9662;</span></div>
       <div class="card-b">
@@ -424,16 +461,16 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
     </div>
     <div class="card">
       <div class="dsec" id="dsecTimes">
-      <div class="card-h"><h2>Movement times</h2><span class="tag">Auto-date:&nbsp;<b id="autoDateVal"></b></span><span class="chev">&#9662;</span></div>
+      <div class="card-h"><h2>Movement times</h2><select class="psel" data-psel="1" title="Parcel shown"></select><span class="tag">Auto-date:&nbsp;<b id="autoDateVal"></b></span><span class="chev">&#9662;</span></div>
       <div class="card-b">
       <div id="vslTimesRow" style="margin-bottom:12px"></div>
-      <div class="grid-times" id="secTimes"></div>
+      <div id="secTimes"></div>
       <p class="hintline">Type a full date-time once (e.g. <b>6/2/26 1418</b>) &mdash; after that just type the time (<b>1510</b>) and the auto-date fills in when you move on. Typing a new full date-time updates the auto-date. Only filled times appear in the update.</p></div>
       </div>
     </div>
     <div class="card">
       <div class="dsec" id="dsecVol">
-      <div class="card-h"><h2>Volume comparison</h2><span class="chev" style="margin-left:auto">&#9662;</span></div>
+      <div class="card-h"><h2>Volume comparison</h2><select class="psel" data-psel="1" title="Parcel shown"></select><span class="chev" style="margin-left:auto">&#9662;</span></div>
       <div class="card-b">
         <div class="grid2" id="secVol"></div>
         <div class="calc" id="volCalc"></div>
@@ -442,19 +479,19 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
     </div>
     <div class="card">
       <div class="dsec" id="dsecEtf1">
-      <div class="card-h"><h2>ETF &mdash; current quantity</h2><span class="chev" style="margin-left:auto">&#9662;</span></div>
+      <div class="card-h"><h2>ETF &mdash; current quantity</h2><select class="psel" data-psel="1" title="Parcel shown"></select><span class="chev" style="margin-left:auto">&#9662;</span></div>
       <div class="card-b"><div class="grid2" id="secEtf1"></div><div class="calc" id="etf1Calc"></div></div>
       </div>
     </div>
     <div class="card">
       <div class="dsec" id="dsecEtf2">
-      <div class="card-h"><h2>ETF &mdash; fixed quantity</h2><span class="chev" style="margin-left:auto">&#9662;</span></div>
+      <div class="card-h"><h2>ETF &mdash; fixed quantity</h2><select class="psel" data-psel="1" title="Parcel shown"></select><span class="chev" style="margin-left:auto">&#9662;</span></div>
       <div class="card-b"><div class="grid2" id="secEtf2"></div><div class="calc" id="etf2Calc"></div></div>
       </div>
     </div>
     <div class="card">
       <div class="dsec" id="dsecRate">
-      <div class="card-h"><h2>Load / discharge rate</h2><span class="chev" style="margin-left:auto">&#9662;</span></div>
+      <div class="card-h"><h2>Load / discharge rate</h2><select class="psel" data-psel="1" title="Parcel shown"></select><span class="chev" style="margin-left:auto">&#9662;</span></div>
       <div class="card-b"><div class="grid2" id="secRate"></div><div class="calc" id="rateCalc"></div></div>
       </div>
     </div>
@@ -576,13 +613,13 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
 
 <script>
 "use strict";
-const APP_VERSION = "V.2.5.4";
+const APP_VERSION = "V.2.6.0";
 /* Update image render scale. Layout is 720px wide, so final PNG width = 720 * IMG_SCALE.
    1 => 720px (current, smallest readable). 1.25 => 900px. 1.5 => 1080px. 2 => 1440px (original, very large). */
 const IMG_SCALE = 1;
 /* ================= state ================= */
 const LS_KEY = "bv_jobs_v1";
-let state = { jobs: [], view: "jobs", activeId: null, lastImageBlob: null, autoDate: "" };
+let state = { jobs: [], view: "jobs", activeId: null, lastImageBlob: null, autoDate: "", pIdx: 0 };   /* pIdx = parcel being edited */
 
 const idb = { db: null };
 let useIDB = false;
@@ -686,6 +723,14 @@ function migrate(j){
   if(j.vslTimes == null) j.vslTimes = false;
   if(!Array.isArray(j.customTimes)) j.customTimes = [];
   if(j.incRate == null) j.incRate = false;
+  /* parcels (V.2.6): absent on older jobs = one cargo */
+  if(!Array.isArray(j.parcels)) j.parcels = [];
+  if(!Array.isArray(j.pCustomTimes)) j.pCustomTimes = [];
+  j.parcels.forEach(p => {
+    if(!p.id) p.id = uid();
+    PARCEL_KEYS.forEach(k => { if(!(k in p)) p[k] = ""; });
+    if(!Array.isArray(p.pCustomTimes)) p.pCustomTimes = [];
+  });
 }
 let boats = [];
 let boatsUpdatedAt = 0;
@@ -944,7 +989,9 @@ const JOB_FIELDS = [
   {k:"jEta",    l:"ETA",             hint:"Date and time needed", ph:"ex: 7/30/26 1510"},
   {k:"boatLink",l:"Boat link",       ph:"ex: https://www.vesselfinder.com/?imo=9467794", span:2, grow:true}
 ];
-/* Movement times — full sequence; grid flows down column 1 then column 2 */
+/* Movement times — full sequence; grid flows down column 1 then column 2.
+   pcl:true = belongs to each parcel (own hose, start/finish, finals) on a multi-parcel job;
+   the rest are vessel/tow times entered once and shared by every parcel. */
 const MOVE_TIMES = [
   {k:"vEosp",    l:"End of Sea Passage", vsl:true},
   {k:"vAnch",    l:"Vessel Anchored", vsl:true},
@@ -958,19 +1005,19 @@ const MOVE_TIMES = [
   {k:"vInspOnb", l:"Inspector Onboard", vsl:true},
   {k:"dCommInsp",l:"Commenced Inspection"},
   {k:"dCompInsp",l:"Completed Inspection"},
-  {k:"dStOpen",  l:"Shore Tank Opened"},
-  {k:"hoseOn",   l:"Hose/Arm Connected"},
-  {k:"comm",     l:"Commenced Operations"},
-  {k:"suspend",  l:"Suspend for L/D"},
-  {k:"resumed",  l:"Resumed Operations"},
-  {k:"dInspNot2",l:"Inspector Notified (F)"},
-  {k:"dInspArr2",l:"Inspector Arrived (F)"},
-  {k:"vInspOnb2",l:"Inspector Onboard (F)", vsl:true},
-  {k:"comp",     l:"Completed Operations"},
-  {k:"dCommF",   l:"Commenced Final Inspection"},
-  {k:"dCompF",   l:"Completed Final Inspection"},
-  {k:"hoseOff",  l:"Hose/Arm Disconnected"},
-  {k:"dStClose", l:"Shore Tank Closed"},
+  {k:"dStOpen",  l:"Shore Tank Opened", pcl:true},
+  {k:"hoseOn",   l:"Hose/Arm Connected", pcl:true},
+  {k:"comm",     l:"Commenced Operations", pcl:true},
+  {k:"suspend",  l:"Suspend for L/D", pcl:true},
+  {k:"resumed",  l:"Resumed Operations", pcl:true},
+  {k:"dInspNot2",l:"Inspector Notified (F)", pcl:true},
+  {k:"dInspArr2",l:"Inspector Arrived (F)", pcl:true},
+  {k:"vInspOnb2",l:"Inspector Onboard (F)", vsl:true, pcl:true},
+  {k:"comp",     l:"Completed Operations", pcl:true},
+  {k:"dCommF",   l:"Commenced Final Inspection", pcl:true},
+  {k:"dCompF",   l:"Completed Final Inspection", pcl:true},
+  {k:"hoseOff",  l:"Hose/Arm Disconnected", pcl:true},
+  {k:"dStClose", l:"Shore Tank Closed", pcl:true},
   {k:"rlsd",     l:"Vsl/Bg(s) Released"}
 ];
 function activeTimes(j){
@@ -982,13 +1029,15 @@ function fmtDateOnly(d){
 }
 function initAutoDate(j){
   let maxT = null;
-  MOVE_TIMES.forEach(f => {
-    const t = parseFreeTime(j[f.k]);
+  const seen = (v)=>{
+    const t = parseFreeTime(v);
     if(t != null && (maxT == null || t > maxT)) maxT = t;
-  });
-  (j.customTimes || []).forEach(c => {
-    const t = parseFreeTime(c && c.value);
-    if(t != null && (maxT == null || t > maxT)) maxT = t;
+  };
+  /* the job's own times (vessel + parcel 1), then every other parcel's */
+  [j].concat(Array.isArray(j.parcels) ? j.parcels : []).forEach(o => {
+    MOVE_TIMES.forEach(f => seen(o[f.k]));
+    (o.customTimes || []).forEach(c => seen(c && c.value));
+    (o.pCustomTimes || []).forEach(c => seen(c && c.value));
   });
   state.autoDate = fmtDateOnly(maxT != null ? new Date(maxT) : new Date());
 }
@@ -1020,11 +1069,85 @@ const RATE_FIELDS = [
   {k:"rQty",  l:"Quantity", num:true, span:2, ph:"ex: 165,000"}
 ];
 
+/* ================= parcels =================
+   A job can carry several cargo parcels on one vessel or tow. Parcel 1 lives in the job's
+   own fields, so single-cargo jobs (and devices still on an older version) are untouched.
+   Parcels 2+ live in j.parcels, each holding the same keys. Vessel-level data (Job#, boat,
+   barges, port, VEF, status, ETA, the shared movement times) stays on the job.
+   Each email block can cover all parcels (em.parcels null) or a list of parcel ids. */
+const P1_ID = "p1";
+const jobField = (k)=> JOB_FIELDS.find(f => f.k === k);
+const PARCEL_FIELDS = [
+  jobField("cargo"), jobField("operation"), jobField("sts"),
+  {k:"pBarges", l:"Barge(s) for this parcel", ph:"blank = the job's barges"},
+  {k:"pJobNo",  l:"BV Job# for this parcel",  ph:"blank = the job's BV Job#"}
+];
+const PARCEL_KEYS = [].concat(
+  PARCEL_FIELDS.map(f => f.k),
+  MOVE_TIMES.filter(f => f.pcl).map(f => f.k),
+  VOL_FIELDS.filter(f => f.k !== "vef").map(f => f.k),   /* VEF is the vessel's, shared */
+  ETF1_FIELDS.map(f => f.k), ETF2_FIELDS.map(f => f.k), RATE_FIELDS.map(f => f.k));
+const PARCEL_KEYSET = new Set(PARCEL_KEYS.concat(["pCustomTimes"]));
+function blankParcel(){
+  const p = {id: uid(), pCustomTimes: []};
+  PARCEL_KEYS.forEach(k => { p[k] = ""; });
+  return p;
+}
+function isMulti(j){ return !!(j && Array.isArray(j.parcels) && j.parcels.length); }
+function parcelCount(j){ return 1 + (isMulti(j) ? j.parcels.length : 0); }
+function parcelId(j, idx){ return idx === 0 ? P1_ID : ((j.parcels || [])[idx - 1] || {}).id; }
+function parcelIdx(j, id){
+  if(id === P1_ID) return 0;
+  const i = (j.parcels || []).findIndex(p => p.id === id);
+  return i < 0 ? -1 : i + 1;
+}
+/* the object holding parcel idx's own fields (the job itself for parcel 1) */
+function ptarget(j, idx){ return (idx > 0 && j.parcels && j.parcels[idx - 1]) ? j.parcels[idx - 1] : j; }
+/* where an edited field is stored: parcel fields go to the parcel being edited */
+function fieldTarget(j, k){ return PARCEL_KEYSET.has(k) ? ptarget(j, state.pIdx || 0) : j; }
+/* job + parcel idx merged into one job-shaped object: what the calculators, subject line
+   and update image read. Custom times = the shared ones plus the parcel's own. The parcel's
+   own Barge(s) / BV Job# only apply on a multi-parcel job. */
+function pview(j, idx){
+  idx = idx || 0;
+  const t = ptarget(j, idx);
+  const v = Object.assign({}, j);
+  if(t !== j) PARCEL_KEYS.forEach(k => { v[k] = t[k]; });
+  v.customTimes = (j.customTimes || []).concat(t.pCustomTimes || []);
+  if(isMulti(j)){
+    if(t.pBarges && String(t.pBarges).trim()) v.barges = String(t.pBarges).trim();
+    if(t.pJobNo && String(t.pJobNo).trim()) v.jobNo = String(t.pJobNo).trim();
+  }
+  return v;
+}
+function parcelName(j, idx){
+  const c = String(ptarget(j, idx).cargo || "").trim().toUpperCase();
+  return "Parcel " + (idx + 1) + (c ? " · " + c : "");
+}
+function uniqText(arr){
+  return Array.from(new Set(arr.map(x => String(x == null ? "" : x).trim()).filter(Boolean)));
+}
+/* parcels an email block covers, as indexes in job order */
+function emailParcels(j, em){
+  const n = parcelCount(j);
+  const all = Array.from({length: n}, (_, i) => i);
+  if(n === 1 || !em || !Array.isArray(em.parcels)) return all;
+  const sel = em.parcels.map(id => parcelIdx(j, id)).filter(i => i >= 0).sort((a, b) => a - b);
+  return sel.length ? sel : all;
+}
+/* every parcel's operation / cargo, for the Job Board row and search */
+function jobOpsCargo(j){
+  const ts = Array.from({length: parcelCount(j)}, (_, i) => ptarget(j, i));
+  return { ops: uniqText(ts.map(t => t.operation)).join("/"),
+           cargo: uniqText(ts.map(t => t.cargo)).join(" / "),
+           extra: ts.map(t => [t.pJobNo, t.pBarges, t.cargo, t.operation].join(" ")).join(" ") };
+}
+
 function blankJob(){
   const j = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), customTimes: [],
     status:"1.1 Pending", incVol:true, incEtf:false, incTimes:true, incRate:false, incVslLbl:true, asOf:"", comments:"", refNo:"", mapImg:"", updateHistory:"",
-    emails:[{to:"", cc:"", subject:"", ref:"", relay:"*BV*"}], sendIdx:0 };
-  [].concat(JOB_FIELDS, MOVE_TIMES, VOL_FIELDS, ETF1_FIELDS, ETF2_FIELDS, RATE_FIELDS)
+    emails:[{to:"", cc:"", subject:"", ref:"", relay:"*BV*"}], sendIdx:0, parcels:[], pCustomTimes:[] };
+  [].concat(JOB_FIELDS, PARCEL_FIELDS, MOVE_TIMES, VOL_FIELDS, ETF1_FIELDS, ETF2_FIELDS, RATE_FIELDS)
     .forEach(f => { if(!(f.k in j)) j[f.k] = ""; });
   return j;
 }
@@ -1287,35 +1410,40 @@ function toDTL(t){
   const p2 = (n)=> String(n).padStart(2, "0");
   return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate()) + "T" + p2(d.getHours()) + ":" + p2(d.getMinutes());
 }
-/* Commenced/Completed Operations -> COMM/COMP load-disch (until manually edited) */
-function syncRateTimes(j){
+/* Commenced/Completed Operations -> COMM/COMP load-disch (until manually edited).
+   Works on one parcel (default: the one being edited); the screen only follows that one. */
+function syncRateTimes(j, idx){
+  if(idx == null) idx = state.pIdx || 0;
+  const t = ptarget(j, idx), onScreen = (idx === (state.pIdx || 0));
   let changed = false;
   [["comm","rComm"],["comp","rComp"]].forEach(pair => {
     const src = pair[0], dst = pair[1];
-    const t = parseFreeTime(j[src]);
-    const v = (t == null) ? "" : toDTL(t);   /* deleted source clears the rate field too */
-    if(j[dst] !== v){
-      j[dst] = v;
-      const el = document.querySelector('#view-edit [data-k="' + dst + '"]');
+    const tm = parseFreeTime(t[src]);
+    const v = (tm == null) ? "" : toDTL(tm);   /* deleted source clears the rate field too */
+    if(t[dst] !== v){
+      t[dst] = v;
+      const el = onScreen && document.querySelector('#view-edit [data-k="' + dst + '"]');
       if(el) el.value = v;
       changed = true;
     }
   });
-  if(changed){ j.updatedAt = Date.now(); persist(); refreshCalcs(); }
+  if(changed){ j.updatedAt = Date.now(); persist(); if(onScreen) refreshCalcs(); }
 }
 /* Quantity <- Shore figure, else Vsl/Bg figure (w/VEF when a VEF is set) */
-function syncRateQty(j){
-  const v = computeVol(j);
+function syncRateQty(j, idx){
+  if(idx == null) idx = state.pIdx || 0;
+  const t = ptarget(j, idx), onScreen = (idx === (state.pIdx || 0));
+  const v = computeVol(pview(j, idx));
   let q = null;
   if(v.shore != null) q = v.shore;
   else if(v.vef && v.wDiff != null) q = v.wDiff;
   else if(v.diff != null) q = v.diff;
   const str = (q == null) ? "" : q.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
-  if(j.rQty !== str){
-    j.rQty = str;
-    const el = document.querySelector('#view-edit [data-k="rQty"]');
+  if(t.rQty !== str){
+    t.rQty = str;
+    const el = onScreen && document.querySelector('#view-edit [data-k="rQty"]');
     if(el) el.value = str;
-    j.updatedAt = Date.now(); persist(); refreshCalcs();
+    j.updatedAt = Date.now(); persist(); if(onScreen) refreshCalcs();
   }
 }
 function normRef(v){
@@ -1324,19 +1452,27 @@ function normRef(v){
   t = t.replace(/^r\s*e\s*f?\s*#\s*/i, "").trim();
   return t ? "REF# " + t : "";
 }
-function buildSubject(j, refVal){
+/* em (optional) = the email block: on a multi-parcel job the subject covers only its parcels */
+function buildSubject(j, refVal, em){
+  const sel = emailParcels(j, em);
+  const views = sel.map(i => pview(j, i));
+  const one = views.length === 1 ? views[0] : j;   /* one parcel: its own barges / Job# */
+  const bg = String(one.barges || "").trim();
   const parts = [];
-  const who = (j.barges && j.barges.trim() && j.barges.trim() !== "-")
-    ? (j.barges.trim().toUpperCase() + (j.vessel ? " (" + j.vessel.trim().toUpperCase() + ")" : ""))
+  const who = (bg && bg !== "-")
+    ? (bg.toUpperCase() + (j.vessel ? " (" + j.vessel.trim().toUpperCase() + ")" : ""))
     : (j.vessel || "").trim().toUpperCase();
   const ref = normRef(refVal != null ? refVal : j.refNo);
+  const ops = uniqText(views.map(v => v.operation)).join("/");
+  const cargo = uniqText(views.map(v => String(v.cargo || "").toUpperCase())).join("/");
+  const jobNos = uniqText(views.map(v => v.jobNo)).join("/");
   if(ref) parts.push(ref);
   parts.push("UPDATE");
   if(who) parts.push(who);
-  if(j.operation) parts.push(j.operation);
-  if(j.cargo) parts.push(j.cargo.trim().toUpperCase());
+  if(ops) parts.push(ops);
+  if(cargo) parts.push(cargo);
   if(j.port) parts.push(j.port.trim().toUpperCase());
-  if(j.jobNo) parts.push(j.jobNo.trim());
+  if(jobNos) parts.push(jobNos);
   return parts.join(" - ");
 }
 
@@ -1448,8 +1584,14 @@ function renderTimeline(){
   d0.setHours(0,0,0,0);
   const start = d0.getTime();
   const maxEnd = Math.max.apply(null, items.map(x => x.e)) + dayMs;
-  const end = start + Math.ceil((maxEnd - start) / dayMs) * dayMs;
   const PXH = 8, headerH = 34, rowH = 46, gap = 7, padL = 6;
+  /* jobEnd = the jobs' own span (range label, Today clamp); end = drawn grid, extended
+     with empty days when the box is wider than the jobs' span so the grid fills it.
+     clientWidth is 0 while the Job Board is hidden: fall back to the page width. */
+  const jobEnd = start + Math.ceil((maxEnd - start) / dayMs) * dayMs;
+  const boxW = body.clientWidth || document.documentElement.clientWidth;
+  const fillDays = Math.ceil(Math.max(0, boxW - padL - 24) / (24 * PXH));
+  const end = Math.max(jobEnd, start + fillDays * dayMs);
   const X = (t)=> padL + (t - start) / H * PXH;
   const innerW = X(end) + 24;
   const innerH = headerH + items.length * (rowH + gap) + 12;
@@ -1501,13 +1643,13 @@ function renderTimeline(){
   body.innerHTML = '<div style="position:relative; width:' + innerW + 'px; min-width:100%; height:' + innerH + 'px;">' +
     '<div class="tlhead" style="height:' + headerH + 'px; width:' + innerW + 'px;">' + head + "</div>" +
     grid + nowH + cards + "</div>";
-  const r0 = new Date(start), r1 = new Date(end - dayMs);
+  const r0 = new Date(start), r1 = new Date(jobEnd - dayMs);
   rangeEl.textContent = (r0.getMonth()+1) + "/" + r0.getDate() + " \u2013 " + (r1.getMonth()+1) + "/" + r1.getDate();
   body.querySelectorAll("[data-tl]").forEach(el => el.onclick = ()=> openJob(el.dataset.tl));
   state._tlToday = ()=>{
     const td = new Date(); td.setHours(0,0,0,0);
     let tt = td.getTime();
-    if(tt > end - dayMs) tt = end - dayMs;
+    if(tt > jobEnd - dayMs) tt = jobEnd - dayMs;
     if(tt < start) tt = start;
     body.scrollLeft = Math.max(0, X(tt) - padL);
   };
@@ -1518,7 +1660,7 @@ function renderTimeline(){
     /* default view: today; if every job is older than today, the latest ETA's day */
     const tday = new Date(); tday.setHours(0,0,0,0);
     let target = tday.getTime();
-    if(target > end - dayMs){
+    if(target > jobEnd - dayMs){
       const lastEta = Math.max.apply(null, items.map(x => x.s));
       const ld = new Date(lastEta); ld.setHours(0,0,0,0);
       target = ld.getTime();
@@ -1537,6 +1679,22 @@ document.getElementById("tlToggle").onclick = ()=>{
   document.getElementById("tlToggle").innerHTML = hidden ? "Show timeline &#9662;" : "Hide timeline &#9652;";
   if(!hidden) renderTimeline();   /* re-apply the today-scroll after unhiding */
 };
+/* Wide timeline: feed the page width (minus scrollbar) to the CSS, and redraw the grid
+   when it changes (window resize, or the scrollbar appearing/disappearing). */
+(function(){
+  let lastW = -1, t = null;
+  const sync = ()=>{
+    const w = document.documentElement.clientWidth;
+    if(w === lastW) return;
+    lastW = w;
+    document.documentElement.style.setProperty("--pagew", w + "px");
+    clearTimeout(t);
+    t = setTimeout(()=>{ if(state.view === "jobs") renderTimeline(); }, 120);
+  };
+  sync();
+  if(window.ResizeObserver) new ResizeObserver(sync).observe(document.documentElement);
+  else window.addEventListener("resize", sync);
+})();
 function renderJobs(){
   renderTimeline();
   const q = (document.getElementById("jobSearch").value || "").toLowerCase();
@@ -1546,14 +1704,15 @@ function renderJobs(){
     const na = isNaN(sa) ? 99 : sa, nb = isNaN(sb) ? 99 : sb;
     if(na !== nb) return na - nb;
     return (b.updatedAt||0) - (a.updatedAt||0);
-  }).filter(j => !q || [j.jobNo,j.vessel,j.barges,j.port,j.cargo,j.operation].join(" ").toLowerCase().includes(q));
+  }).filter(j => !q || [j.jobNo,j.vessel,j.barges,j.port,j.cargo,j.operation,jobOpsCargo(j).extra].join(" ").toLowerCase().includes(q));
   if(!jobs.length){
     list.innerHTML = '<div class="empty">' + (state.jobs.length ? "No jobs match your search." :
       "No jobs yet.<br>Tap <b>New job</b> to set up your first one.") + "</div>";
     return;
   }
   list.innerHTML = jobs.map(j => {
-    const subParts = [j.jobNo, j.operation, j.cargo, j.port].filter(x => x && String(x).trim()).map(esc);
+    const oc = jobOpsCargo(j);   /* every parcel's operation / cargo */
+    const subParts = [j.jobNo, oc.ops, oc.cargo, j.port].filter(x => x && String(x).trim()).map(esc);
     if(j.jEta && String(j.jEta).trim()) subParts.push("ETA " + esc(j.jEta));
     const sub = subParts.join(" &middot; ");
     const sel = '<select class="chipsel" data-sid="' + j.id + '" ' + chipStyle(j.status) + ">" +
@@ -1609,6 +1768,7 @@ function newJob(){
 }
 function openJob(id){
   if(fb.viewOnly){ toast("View-only login \u2014 Job Board and timeline only"); return; }
+  if(state.activeId !== id) state.pIdx = 0;   /* a different job opens on Parcel 1 */
   state.activeId = id;
   renderEditor();
   show("edit");
@@ -1644,11 +1804,6 @@ function renderEditor(){
   renderEmails();
   renderJobNav();
   renderMapUI("edit");
-  renderTimes(j);
-  document.getElementById("secVol").innerHTML = VOL_FIELDS.map(f => fieldHTML(f, j[f.k])).join("");
-  document.getElementById("secEtf1").innerHTML = ETF1_FIELDS.map(f => fieldHTML(f, j[f.k])).join("");
-  document.getElementById("secEtf2").innerHTML = ETF2_FIELDS.map(f => fieldHTML(f, j[f.k])).join("");
-  document.getElementById("secRate").innerHTML = RATE_FIELDS.map(f => fieldHTML(f, j[f.k])).join("");
   j.asOf = nowStamp(); persist();
   updateLastSentTag(j);
   renderUpdHist(j);
@@ -1662,17 +1817,135 @@ function renderEditor(){
     const jj = activeJob(); jj.asOf = nowStamp(); jj.updatedAt = Date.now(); persist();
     document.querySelector('[data-k="asOf"]').value = jj.asOf;
   };
-  refreshCalcs();
-  syncRateTimes(j);
-  syncRateQty(j);
-  const hasVal = (fields)=> fields.some(f => j[f.k] && String(j[f.k]).trim());
-  document.getElementById("dsecEtf1").classList.toggle("closed", !hasVal(ETF1_FIELDS));
-  document.getElementById("dsecEtf2").classList.toggle("closed", !hasVal(ETF2_FIELDS));
-  document.getElementById("dsecRate").classList.toggle("closed", !hasVal(RATE_FIELDS));
-  ["dsecJob","dsecEmail","dsecTimes","dsecVol","dsecComments","dsecMap"].forEach(id => {
+  for(let i = 0; i < parcelCount(j); i++){ syncRateTimes(j, i); syncRateQty(j, i); }
+  renderParcelSections(j);
+  ["dsecJob","dsecParcels","dsecEmail","dsecTimes","dsecVol","dsecComments","dsecMap"].forEach(id => {
     const el = document.getElementById(id); if(el) el.classList.remove("closed");
   });
   requestAnimationFrame(()=>autosizeAll(document.getElementById("view-edit")));
+}
+/* Everything that shows ONE parcel: the Parcels card, movement times, volume, ETF, rate.
+   Re-run when the parcel being edited changes. */
+function renderParcelSections(j){
+  const n = parcelCount(j);
+  if(!(state.pIdx >= 0 && state.pIdx < n)) state.pIdx = 0;
+  const pv = pview(j, state.pIdx);
+  renderParcels(j);
+  renderTimes(j);
+  document.getElementById("secVol").innerHTML = VOL_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
+  document.getElementById("secEtf1").innerHTML = ETF1_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
+  document.getElementById("secEtf2").innerHTML = ETF2_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
+  document.getElementById("secRate").innerHTML = RATE_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
+  refreshCalcs();
+  const hasVal = (fields)=> fields.some(f => pv[f.k] && String(pv[f.k]).trim());
+  document.getElementById("dsecEtf1").classList.toggle("closed", !hasVal(ETF1_FIELDS));
+  document.getElementById("dsecEtf2").classList.toggle("closed", !hasVal(ETF2_FIELDS));
+  document.getElementById("dsecRate").classList.toggle("closed", !hasVal(RATE_FIELDS));
+  refreshParcelLabels(j);
+}
+/* Parcel names in the tabs and the header switchers (live while typing a cargo) */
+function refreshParcelLabels(j){
+  const n = parcelCount(j), multi = n > 1;
+  const opts = Array.from({length: n}, (_, i) =>
+    '<option value="' + i + '"' + (i === state.pIdx ? " selected" : "") + ">" + esc(parcelName(j, i)) + "</option>").join("");
+  document.querySelectorAll("#view-edit .psel").forEach(s => {
+    s.style.display = multi ? "" : "none";
+    if(s.innerHTML !== opts) s.innerHTML = opts;
+    s.value = String(state.pIdx);
+  });
+  document.querySelectorAll("#secParcels [data-ptab]").forEach(b => { b.textContent = parcelName(j, +b.dataset.ptab); });
+  document.querySelectorAll("#secTimes [data-ptname]").forEach(s => { s.textContent = parcelName(j, state.pIdx); });
+  document.querySelectorAll("#secEmails [data-pid]").forEach(cb => {
+    const pi = parcelIdx(j, cb.dataset.pid);
+    if(pi > -1 && cb.parentElement && cb.parentElement.lastChild) cb.parentElement.lastChild.textContent = parcelName(j, pi);
+  });
+  document.getElementById("parcelTag").textContent = multi ? n + " parcels" : "1 cargo";
+}
+function renderParcels(j){
+  const box = document.getElementById("secParcels");
+  const multi = isMulti(j);
+  /* one cargo: Operation / Cargo / S/T stay in Job information. Several: they move here. */
+  ["operation","cargo","sts"].forEach(k => {
+    const el = document.querySelector('#secJob [data-k="' + k + '"]');
+    if(el) el.closest(".fld").style.display = multi ? "none" : "";
+  });
+  if(!multi){
+    box.innerHTML = '<button class="btn btn-sm btn-navy" type="button" id="btnAddParcel">&#43;&nbsp; Add parcel</button>' +
+      '<p class="hintline">Working more than one cargo on this vessel or tow? Add a parcel for each one. Every parcel gets its own cargo, operation, S/T, ' +
+      'hose / start / finish times and quantities; the boat, port, ETA and arrival / docking / release times are entered once for all of them.</p>';
+  } else {
+    const t = ptarget(j, state.pIdx);
+    const flds = PARCEL_FIELDS.map(f => {
+      if(f.k === "pJobNo") return Object.assign({}, f, {ph: "blank = " + (String(j.jobNo || "").trim() || "the job's BV Job#")});
+      if(f.k === "pBarges") return Object.assign({}, f, {ph: "blank = " + ((String(j.barges || "").trim() && String(j.barges).trim() !== "-") ? String(j.barges).trim() : "the job's barges")});
+      return f;
+    });
+    box.innerHTML = '<div class="ptabs">' +
+        Array.from({length: parcelCount(j)}, (_, i) =>
+          '<button class="ptab' + (i === state.pIdx ? " on" : "") + '" type="button" data-ptab="' + i + '">' + esc(parcelName(j, i)) + "</button>").join("") +
+        '<button class="ptab add" type="button" id="btnAddParcel">&#43; Add parcel</button>' +
+      "</div>" +
+      '<div class="grid2">' + flds.map(f => fieldHTML(f, t[f.k])).join("") + "</div>" +
+      '<div style="display:flex; gap:8px; margin-top:12px;">' +
+        '<button class="btn btn-sm" type="button" id="btnDelParcel" style="color:var(--red); border-color:#F0C4CA;">Remove Parcel ' + (state.pIdx + 1) + "</button></div>" +
+      '<p class="hintline">Movement times, Volume comparison, ETF and Load / discharge rate below show <b>Parcel ' + (state.pIdx + 1) + "</b> " +
+      "(switch with the tabs here or the picker in each section header). In the Email section, choose which parcels each client&rsquo;s update covers.</p>";
+    box.querySelectorAll("[data-ptab]").forEach(b => b.onclick = ()=> selectParcel(+b.dataset.ptab));
+    document.getElementById("btnDelParcel").onclick = ()=> removeParcel(state.pIdx);
+  }
+  document.getElementById("btnAddParcel").onclick = addParcel;
+}
+function selectParcel(idx){
+  const j = activeJob(); if(!j) return;
+  if(idx === state.pIdx) return;
+  state.pIdx = idx;
+  renderParcelSections(j);
+  requestAnimationFrame(()=>autosizeAll(document.getElementById("view-edit")));
+}
+function addParcel(){
+  const j = activeJob(); if(!j) return;
+  if(!Array.isArray(j.parcels)) j.parcels = [];
+  const p = blankParcel();
+  p.operation = String(ptarget(j, parcelCount(j) - 1).operation || "");   /* same move as the last parcel; change if not */
+  j.parcels.push(p);
+  state.pIdx = j.parcels.length;
+  j.updatedAt = Date.now(); persist();
+  renderParcelSections(j);
+  renderEmails();
+  const c = document.querySelector('#secParcels [data-k="cargo"]');
+  if(c) c.focus();
+  toast("Parcel " + (state.pIdx + 1) + " added — type its cargo");
+}
+function removeParcel(idx){
+  const j = activeJob(); if(!j || !isMulti(j)) return;
+  if(!confirm("Remove " + parcelName(j, idx) + "?\n\nIts cargo, times and quantities are deleted. Vessel times and the other parcels stay.")) return;
+  const gone = parcelId(j, idx);
+  if(idx === 0){
+    /* parcel 1 lives in the job's own fields: move parcel 2 into them */
+    const p2 = j.parcels.shift();
+    PARCEL_KEYS.forEach(k => { j[k] = (p2[k] == null) ? "" : p2[k]; });
+    j.pCustomTimes = Array.isArray(p2.pCustomTimes) ? p2.pCustomTimes : [];
+    j.emails.forEach(em => {
+      if(Array.isArray(em.parcels)) em.parcels = em.parcels.filter(id => id !== P1_ID).map(id => id === p2.id ? P1_ID : id);
+    });
+  } else {
+    j.parcels.splice(idx - 1, 1);
+    j.emails.forEach(em => { if(Array.isArray(em.parcels)) em.parcels = em.parcels.filter(id => id !== gone); });
+  }
+  j.emails.forEach(em => { if(Array.isArray(em.parcels) && !em.parcels.length) em.parcels = null; });
+  if(!isMulti(j)){
+    /* back to one cargo: its own Barge(s) / BV Job# become the job's, custom times rejoin the list */
+    if(String(j.pBarges || "").trim()) j.barges = String(j.pBarges).trim();
+    if(String(j.pJobNo || "").trim()) j.jobNo = String(j.pJobNo).trim();
+    j.pBarges = ""; j.pJobNo = "";
+    j.customTimes = (j.customTimes || []).concat(j.pCustomTimes || []);
+    j.pCustomTimes = [];
+    j.emails.forEach(em => { em.parcels = null; });
+  }
+  state.pIdx = Math.min(Math.max(0, idx - 1), parcelCount(j) - 1);   /* the parcel before it */
+  j.updatedAt = Date.now(); persist();
+  renderEditor();
+  toast(isMulti(j) ? "Parcel removed" : "Parcel removed — back to one cargo");
 }
 function renderBoatCtl(){
   const el = document.getElementById("boatCtl");
@@ -1909,40 +2182,68 @@ document.getElementById("opsClose").onclick = document.getElementById("opsCloseT
   document.getElementById("opsOverlay").style.display = "none";
   if(state.view === "edit") renderEditor();
 };
-function renderTimes(j){
-  const list = activeTimes(j);
-  const half = Math.ceil(list.length / 2);
-  const seq = [];
-  for(let i = 0; i < half; i++){
-    seq.push(list[i]);
-    if(list[i + half]) seq.push(list[i + half]);
+/* custom-time list a field belongs to: data-cs="p" = the parcel being edited, else the job's shared list */
+function customList(j, scope){
+  if(scope === "p"){
+    const t = ptarget(j, state.pIdx || 0);
+    if(!Array.isArray(t.pCustomTimes)) t.pCustomTimes = [];
+    return t.pCustomTimes;
   }
-  const customHTML = (j.customTimes || []).map((c, ci) =>
-    '<div class="fld">' +
-      '<input data-ci="' + ci + '" data-ck="label" value="' + esc(c.label || "") + '" placeholder="CUSTOM LABEL" style="margin-bottom:4px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--label); border:1px dashed var(--line); border-radius:7px; padding:6px 9px; width:100%; min-width:0;">' +
-      '<div class="row"><input data-ci="' + ci + '" data-ck="value" value="' + esc(c.value || "") + '" placeholder="7/30/26 1510">' +
-      '<button class="sbtn" type="button" data-cdel="' + ci + '" title="Remove custom time" style="color:var(--red); border-color:#F0C4CA;">&#215;</button></div>' +
-    "</div>").join("");
-  document.getElementById("secTimes").innerHTML = seq.map(f => fieldHTML(f, j[f.k])).join("") + customHTML;
+  if(!Array.isArray(j.customTimes)) j.customTimes = [];
+  return j.customTimes;
+}
+function renderTimes(j){
+  const multi = isMulti(j);
+  /* 2-column grid that flows down column 1, then column 2 */
+  const gridHTML = (list, src, customs, scope)=>{
+    const half = Math.ceil(list.length / 2);
+    const seq = [];
+    for(let i = 0; i < half; i++){
+      seq.push(list[i]);
+      if(list[i + half]) seq.push(list[i + half]);
+    }
+    const cs = scope ? ' data-cs="' + scope + '"' : "";
+    const customHTML = (customs || []).map((c, ci) =>
+      '<div class="fld">' +
+        '<input data-ci="' + ci + '"' + cs + ' data-ck="label" value="' + esc(c.label || "") + '" placeholder="CUSTOM LABEL" style="margin-bottom:4px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--label); border:1px dashed var(--line); border-radius:7px; padding:6px 9px; width:100%; min-width:0;">' +
+        '<div class="row"><input data-ci="' + ci + '"' + cs + ' data-ck="value" value="' + esc(c.value || "") + '" placeholder="7/30/26 1510">' +
+        '<button class="sbtn" type="button" data-cdel="' + ci + '"' + cs + ' title="Remove custom time" style="color:var(--red); border-color:#F0C4CA;">&#215;</button></div>' +
+      "</div>").join("");
+    return '<div class="grid-times">' + seq.map(f => fieldHTML(f, src[f.k])).join("") + customHTML + "</div>";
+  };
+  const all = activeTimes(j);
+  if(!multi){
+    document.getElementById("secTimes").innerHTML = gridHTML(all, j, j.customTimes, "");
+  } else {
+    /* shared vessel/tow times once, then the selected parcel's own times */
+    const t = ptarget(j, state.pIdx);
+    document.getElementById("secTimes").innerHTML =
+      '<div class="tgrp">Vessel / tow &mdash; all parcels<button class="btn btn-sm" type="button" data-addct="">&#43; Custom time</button></div>' +
+      gridHTML(all.filter(f => !f.pcl), j, j.customTimes, "") +
+      '<div class="tgrp"><span data-ptname="1">' + esc(parcelName(j, state.pIdx)) + '</span><button class="btn btn-sm" type="button" data-addct="p">&#43; Custom time</button></div>' +
+      gridHTML(all.filter(f => f.pcl), t, t.pCustomTimes, "p");
+  }
   document.querySelectorAll("#secTimes [data-cdel]").forEach(b => b.onclick = ()=>{
     const jj = activeJob(); if(!jj) return;
     if(!confirm("Remove this custom time?")) return;
-    jj.customTimes.splice(+b.dataset.cdel, 1);
+    customList(jj, b.dataset.cs).splice(+b.dataset.cdel, 1);
     jj.updatedAt = Date.now(); persist(); renderTimes(jj);
   });
+  const addCT = (scope)=>{
+    const jj = activeJob(); if(!jj) return;
+    customList(jj, scope).push({id: uid(), label: "", value: ""});
+    jj.updatedAt = Date.now(); persist(); renderTimes(jj);
+    const labels = document.querySelectorAll('#secTimes [data-ck="label"]' + (scope ? '[data-cs="' + scope + '"]' : ":not([data-cs])"));
+    if(labels.length) labels[labels.length - 1].focus();
+  };
+  document.querySelectorAll("#secTimes [data-addct]").forEach(b => b.onclick = ()=> addCT(b.dataset.addct));
   initAutoDate(j);
   updateAutoChip();
   document.getElementById("vslTimesRow").innerHTML =
     '<label class="toggle' + (j.vslTimes ? " on" : "") + '"><input type="checkbox" id="cbVslTimes"' + (j.vslTimes ? " checked" : "") + ">Include vessel times</label>" +
-    ' <button class="btn btn-sm" type="button" id="btnAddCT" style="margin-left:6px">&#43; Custom time</button>';
-  document.getElementById("btnAddCT").onclick = ()=>{
-    const jj = activeJob(); if(!jj) return;
-    if(!Array.isArray(jj.customTimes)) jj.customTimes = [];
-    jj.customTimes.push({id: uid(), label: "", value: ""});
-    jj.updatedAt = Date.now(); persist(); renderTimes(jj);
-    const labels = document.querySelectorAll('#secTimes [data-ck="label"]');
-    if(labels.length) labels[labels.length - 1].focus();
-  };
+    (multi ? "" : ' <button class="btn btn-sm" type="button" id="btnAddCT" style="margin-left:6px">&#43; Custom time</button>');
+  const addBtn = document.getElementById("btnAddCT");
+  if(addBtn) addBtn.onclick = ()=> addCT("");
   document.getElementById("cbVslTimes").onchange = (e)=>{
     const jj = activeJob(); if(!jj) return;
     jj.vslTimes = e.target.checked; jj.updatedAt = Date.now(); persist();
@@ -1957,6 +2258,15 @@ function renderEmails(){
       '<div class="eb-h"><span class="eb-t">Email ' + (i+1) + "</span>" +
         (j.emails.length > 1 ? '<button class="eb-del" type="button" data-edel="' + i + '" title="Remove email">&#215;</button>' : "") +
       "</div>" +
+      (isMulti(j) ? (()=>{
+        /* which parcels this client's update covers */
+        const on = emailParcels(j, em);
+        return '<div class="fld"><label>Parcels in this update <span class="lblhint">pick the client&rsquo;s cargo</span></label><div class="pchips">' +
+          Array.from({length: parcelCount(j)}, (_, pi) => {
+            const chk = on.indexOf(pi) > -1;
+            return '<label class="toggle' + (chk ? " on" : "") + '"><input type="checkbox" data-epar="' + i + '" data-pid="' + esc(parcelId(j, pi)) + '"' + (chk ? " checked" : "") + ">" + esc(parcelName(j, pi)) + "</label>";
+          }).join("") + "</div></div>";
+      })() : "") +
       '<div class="fld"><label>Customer Reference#</label>' +
       '<input data-ei="' + i + '" data-ek="ref" value="' + esc(em.ref || "") + '" placeholder="ex: 7201957 — becomes REF# 7201957"></div>' +
       '<div class="fld"><label>To</label><textarea class="grow" rows="1" data-ei="' + i + '" data-ek="to" placeholder="ex: ops@client.com; scheduler@client.com">' + esc(em.to) + "</textarea></div>" +
@@ -1994,9 +2304,21 @@ function renderEmails(){
   });
   box.querySelectorAll("[data-egen]").forEach(b => b.onclick = ()=>{
     const jj = activeJob(); const i = +b.dataset.egen;
-    jj.emails[i].subject = buildSubject(jj, jj.emails[i].ref); jj.updatedAt = Date.now(); persist();
+    jj.emails[i].subject = buildSubject(jj, jj.emails[i].ref, jj.emails[i]); jj.updatedAt = Date.now(); persist();
     const ta = box.querySelector('textarea[data-ei="' + i + '"][data-ek="subject"]');
     ta.value = jj.emails[i].subject; autosize(ta);
+  });
+  box.querySelectorAll("[data-epar]").forEach(cb => cb.onchange = ()=>{
+    const jj = activeJob(); const i = +cb.dataset.epar;
+    const em = jj.emails[i]; if(!em) return;
+    const ids = Array.from(box.querySelectorAll('[data-epar="' + i + '"]')).filter(x => x.checked).map(x => x.dataset.pid);
+    if(!ids.length){ cb.checked = true; toast("An update needs at least one parcel"); return; }
+    /* a subject that was generated (or empty) follows the new parcel choice; a hand-edited one is kept */
+    const wasAuto = !String(em.subject || "").trim() || em.subject === buildSubject(jj, em.ref, em);
+    em.parcels = (ids.length === parcelCount(jj)) ? null : ids;   /* all = null, so new parcels join automatically */
+    if(wasAuto && String(em.subject || "").trim()) em.subject = buildSubject(jj, em.ref, em);
+    jj.updatedAt = Date.now(); persist(); renderEmails();
+    if(!wasAuto) toast("Subject kept as typed — press Generate Subject Line to match the parcels");
   });
   box.querySelectorAll("[data-edel]").forEach(b => b.onclick = ()=>{
     const jj = activeJob(); const i = +b.dataset.edel;
@@ -2024,15 +2346,17 @@ document.getElementById("view-edit").addEventListener("input", (e)=>{
     j.updatedAt = Date.now(); persist(); return;
   }
   if(ds.ci != null && ds.ck){
-    const c = j.customTimes[+ds.ci];
+    const c = customList(j, ds.cs)[+ds.ci];
     if(c){ c[ds.ck] = e.target.value; j.updatedAt = Date.now(); persist(); }
     return;
   }
   if(!ds.k) return;
-  j[ds.k] = e.target.value; j.updatedAt = Date.now();
+  fieldTarget(j, ds.k)[ds.k] = e.target.value; j.updatedAt = Date.now();   /* parcel fields -> the parcel being edited */
   if(ds.k === "vef") mirrorField("vef", e.target);
   persist(); refreshCalcs();
-  if(ds.k === "vShore" || ds.k === "vArr" || ds.k === "vDpt" || ds.k === "vef") syncRateQty(j);
+  if(ds.k === "vShore" || ds.k === "vArr" || ds.k === "vDpt") syncRateQty(j);
+  if(ds.k === "vef") for(let i = 0; i < parcelCount(j); i++) syncRateQty(j, i);   /* VEF is shared */
+  if(ds.k === "cargo" && isMulti(j)) refreshParcelLabels(j);
   if(ds.k === "vessel"){
     const bMatch = findBoat(e.target.value);
     if(bMatch && bMatch.link && bMatch.link.trim() && bMatch.link.trim() !== String(j.boatLink||"").trim()){
@@ -2056,13 +2380,15 @@ document.getElementById("view-edit").addEventListener("change", (e)=>{
   const j = activeJob(); if(!j) return;
   const k = e.target.dataset && e.target.dataset.k;
   const ds = e.target.dataset || {};
+  if(ds.psel){ selectParcel(+e.target.value); return; }   /* parcel picker in a section header */
+  const tgt = k ? fieldTarget(j, k) : j;                   /* parcel fields -> the parcel being edited */
   if(ds.ei != null && ds.ek === "ref"){
     const v = normRef(e.target.value);
     e.target.value = v; j.emails[+ds.ei].ref = v; j.updatedAt = Date.now(); persist();
     return;
   }
   if(ds.ci != null && ds.ck === "value"){
-    const c = j.customTimes[+ds.ci];
+    const c = customList(j, ds.cs)[+ds.ci];
     if(c){
       const tv = String(e.target.value || "").trim();
       if(tv){
@@ -2094,12 +2420,12 @@ document.getElementById("view-edit").addEventListener("change", (e)=>{
       else if(/^\d{3,4}$/.test(tv)) hhmm = tv.padStart(4, "0");
       if(hhmm){
         const full = state.autoDate + " " + hhmm;
-        e.target.value = full; j[k] = full;
+        e.target.value = full; tgt[k] = full;
         j.updatedAt = Date.now(); persist();
       } else if(k === "jEta" && /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(tv)){
         /* date with no time -> default 0700 */
         const full = tv + " 0700";
-        e.target.value = full; j[k] = full;
+        e.target.value = full; tgt[k] = full;
         j.updatedAt = Date.now(); persist();
         const t = parseFreeTime(full);
         if(t != null){ state.autoDate = fmtDateOnly(new Date(t)); updateAutoChip(); }
@@ -2112,7 +2438,7 @@ document.getElementById("view-edit").addEventListener("change", (e)=>{
           const dm = tv.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(\s+.*)?$/);
           if(dm && +dm[1] > 12 && +dm[2] <= 12){
             const fixed = dm[2] + "/" + dm[1] + "/" + dm[3] + (dm[4] || "");
-            e.target.value = fixed; j[k] = fixed;
+            e.target.value = fixed; tgt[k] = fixed;
             j.updatedAt = Date.now(); persist();
             toast("Date read as day/month \u2014 saved as " + fixed);
           }
@@ -2132,9 +2458,10 @@ document.getElementById("view-edit").addEventListener("change", (e)=>{
   const dp = FMT_DP[k];
   const formatted = n.toLocaleString("en-US",{minimumFractionDigits:dp, maximumFractionDigits:dp});
   e.target.value = formatted;
-  j[k] = formatted; j.updatedAt = Date.now(); persist(); refreshCalcs();
+  tgt[k] = formatted; j.updatedAt = Date.now(); persist(); refreshCalcs();
   if(k === "vef") mirrorField("vef", e.target);
-  if(k === "vShore" || k === "vArr" || k === "vDpt" || k === "vef") syncRateQty(j);
+  if(k === "vShore" || k === "vArr" || k === "vDpt") syncRateQty(j);
+  if(k === "vef") for(let i = 0; i < parcelCount(j); i++) syncRateQty(j, i);
 });
 /* Enter moves DOWN to the field below in every section; Tab moves right (natural order) */
 document.getElementById("view-edit").addEventListener("keydown", (e)=>{
@@ -2160,7 +2487,8 @@ document.getElementById("view-edit").addEventListener("keydown", (e)=>{
   }
 });
 function refreshCalcs(){
-  const j = activeJob(); if(!j) return;
+  const aj = activeJob(); if(!aj) return;
+  const j = pview(aj, state.pIdx || 0);   /* the parcel being edited, with the job's VEF */
   const v = computeVol(j);
   const shoreCalcDisp = (v.shore != null) ? fmtN(v.shore)
     : ((j.vShore && String(j.vShore).trim()) ? esc(String(j.vShore).trim().toUpperCase()) : "&mdash;");
@@ -2252,12 +2580,15 @@ function renderPreview(){
   } else {
     pick.style.display = "none"; pick.innerHTML = "";
   }
-  document.getElementById("docNode").innerHTML = docHTML(j);
+  const sel = emailParcels(j, selEmail(j));
+  document.getElementById("docNode").innerHTML = docHTML(j, sel);
   document.getElementById("imgOut").innerHTML = "";
   state.lastImageBlob = null;
   renderMapUI("prev");
   renderJobNav();
   document.getElementById("prevHint").innerHTML =
+    (isMulti(j) ? "This update covers <b>" + esc(sel.map(i => parcelName(j, i)).join(", ")) + "</b>" +
+      (j.emails.length > 1 ? " (set per email in the Email section)" : " &mdash; pick parcels per email in the Email section") + ". " : "") +
     "<b>Create image</b> renders the update above exactly as shown &mdash; like copying the print range. " +
     "<b>Open email</b> starts a message with To / CC / Subject filled" +
     (j.emails.length > 1 ? " from the selected email" : "") +
@@ -2319,60 +2650,126 @@ function timeRows(fields, j){
     })
     .map(x => '<div class="tl"><b>' + esc(x.l) + ":</b><span>" + esc(x.v) + "</span></div>").join("");
 }
-function docHTML(j){
+/* ---- update-image pieces, shared by the one-cargo and multi-parcel layouts.
+   Each takes a job-shaped object (a job, or pview() of one parcel). ---- */
+function docMastHTML(jobNoText, asOf){
+  return '<div class="doc-mast"><div><div class="dm-brand">BUREAU VERITAS</div><div class="dm-tag">Shaping a World of Trust</div></div>' +
+    '<div class="dm-right"><div class="dm-job">' + esc(jobNoText || "") + '</div>' +
+    '<div class="dm-asof">' + (asOf ? "Update as of " + esc(asOf) : "") + "</div></div></div>";
+}
+/* volume table; "" when there are no figures */
+function docVolHTML(j){
   const v = computeVol(j);
+  if(!(v.shore != null || v.arr != null || v.dpt != null || (j.vShore && String(j.vShore).trim()))) return "";
   const shoreDisp = (v.shore != null) ? fmtN(v.shore)
     : ((j.vShore && String(j.vShore).trim()) ? esc(String(j.vShore).trim().toUpperCase()) : "&mdash;");
-  const e1 = computeEtf1(j), e2 = computeEtf2(j);
   const wvefTh = v.vef ? "<th>w/VEF (" + fmtN(v.vef,4) + ")</th>" : "";
-  let h = '<div class="doc-mast"><div><div class="dm-brand">BUREAU VERITAS</div><div class="dm-tag">Shaping a World of Trust</div></div>' +
-    '<div class="dm-right"><div class="dm-job">' + esc(j.jobNo || "") + '</div>' +
-    '<div class="dm-asof">' + (j.asOf ? "Update as of " + esc(j.asOf) : "") + "</div></div></div>";
+  return '<table class="doc-vol">' +
+    "<tr><th></th><th>Figures</th>" + wvefTh + "</tr>" +
+    '<tr class="hl"><td>Shore Figure</td><td>' + shoreDisp + "</td>" + (v.vef?"<td>"+shoreDisp+"</td>":"") + "</tr>" +
+    "<tr><td>Vsl/Bg Arrival</td><td>" + fmtN(v.arr) + "</td>" + (v.vef?"<td>"+fmtN(v.arr)+"</td>":"") + "</tr>" +
+    "<tr><td>Vsl/Bg Departure</td><td>" + fmtN(v.dpt) + "</td>" + (v.vef?"<td>"+fmtN(v.dpt)+"</td>":"") + "</tr>" +
+    '<tr class="hl"><td>Vsl/Bg Figure</td><td>' + fmtN(v.diff) + "</td>" + (v.vef?"<td>"+fmtN(v.wDiff)+"</td>":"") + "</tr>" +
+    "<tr><td>Movement Difference</td><td>" + fmtN(v.difference) + "</td>" + (v.vef?"<td>"+fmtN(v.wDifference)+"</td>":"") + "</tr>" +
+    '<tr class="hl"><td>% Difference</td><td>' + fmtPct(v.pct) + "</td>" + (v.vef?"<td>"+fmtPct(v.wPct)+"</td>":"") + "</tr>" +
+    "</table>";
+}
+/* ETF lines; "" when neither calculator has enough to run */
+function docEtfHTML(j){
+  const e1 = computeEtf1(j), e2 = computeEtf2(j);
+  if(!e1 && !e2) return "";
+  const espan = (k, v)=> '<span><span class="k">' + k + ': </span>' + v + "</span>";
+  let h = "";
+  if(e1){
+    h += '<div class="doc-etf"' + (e2 ? ' style="margin-bottom:7px"' : "") + ">" +
+      espan("Qty loaded as of", fmtDT(parseDTL(j.e1AsOf))) +
+      espan("Total quantity", fmtN(pNum(j.e1Total))) +
+      espan("Quantity loaded", fmtN(pNum(j.e1Loaded))) +
+      espan("Rate/hr", fmtN(pNum(j.e1Rate))) +
+      '<span><span class="k">ETF: </span><b>' + (e1.etf ? fmtDT(e1.etf) : "&mdash;") + "</b></span>" +
+    "</div>";
+  }
+  if(e2){
+    h += '<div class="doc-etf">' +
+      espan("Quantity", fmtN(pNum(j.e2Qty))) +
+      espan("Rate/hr", fmtN(pNum(j.e2Rate))) +
+      '<span><span class="k">ETF: </span><b>' + (e2.etf ? fmtDT(e2.etf) : "&mdash;") + "</b></span>" +
+    "</div>";
+  }
+  return h;
+}
+/* load / discharge rate line; "" when it can't be calculated */
+function docRateHTML(j){
+  const rr = computeRate(j);
+  if(!rr || rr.rate == null) return "";
+  return '<div class="doc-etf">' +
+    '<span><span class="k">Hours: </span><b>' + fmtN(rr.hours) + "</b></span>" +
+    '<span><span class="k">Rate / hr: </span><b>' + fmtN(rr.rate) + "</b></span>" +
+    "</div>";
+}
+/* sel = parcel indexes this update covers (the selected email's parcels).
+   One cargo, or an email covering one parcel: the standard one-cargo layout.
+   Several parcels: vessel info and times once, then a section per parcel. */
+function docHTML(j, sel){
+  const n = parcelCount(j);
+  if(n === 1) return docOneHTML(j);
+  if(!sel || !sel.length) sel = Array.from({length: n}, (_, i) => i);
+  if(sel.length === 1) return docOneHTML(pview(j, sel[0]));
+  return docMultiHTML(j, sel);
+}
+function docOneHTML(j){
+  let h = docMastHTML(j.jobNo, j.asOf);
   h += '<div class="doc-sec"><div class="doc-grid">' +
     kv(j.incVslLbl === false ? "" : "Vsl / Boat", j.vessel) + kvBarges(j.incVslLbl === false ? "" : "Barge(s)", j.barges) + kv("Operation", j.operation) + kv("Cargo", j.cargo) +
     kv("Port", j.port) + kv("S/T(s)", j.sts) + kv("VEF", j.vef) + kv("Status", j.status) +
     "</div></div>";
   const kt = j.incTimes !== false ? timeRows(activeTimes(j), j) : "";
   if(kt) h += '<div class="doc-sec"><h3>' + DOC_TITLES.times + '</h3><div class="doc-times">' + kt + "</div></div>";
-  if(j.incVol && (v.shore != null || v.arr != null || v.dpt != null || (j.vShore && String(j.vShore).trim()))){
-    h += '<div class="doc-sec"><h3>' + DOC_TITLES.vol + '</h3><table class="doc-vol">' +
-      "<tr><th></th><th>Figures</th>" + wvefTh + "</tr>" +
-      '<tr class="hl"><td>Shore Figure</td><td>' + shoreDisp + "</td>" + (v.vef?"<td>"+shoreDisp+"</td>":"") + "</tr>" +
-      "<tr><td>Vsl/Bg Arrival</td><td>" + fmtN(v.arr) + "</td>" + (v.vef?"<td>"+fmtN(v.arr)+"</td>":"") + "</tr>" +
-      "<tr><td>Vsl/Bg Departure</td><td>" + fmtN(v.dpt) + "</td>" + (v.vef?"<td>"+fmtN(v.dpt)+"</td>":"") + "</tr>" +
-      '<tr class="hl"><td>Vsl/Bg Figure</td><td>' + fmtN(v.diff) + "</td>" + (v.vef?"<td>"+fmtN(v.wDiff)+"</td>":"") + "</tr>" +
-      "<tr><td>Movement Difference</td><td>" + fmtN(v.difference) + "</td>" + (v.vef?"<td>"+fmtN(v.wDifference)+"</td>":"") + "</tr>" +
-      '<tr class="hl"><td>% Difference</td><td>' + fmtPct(v.pct) + "</td>" + (v.vef?"<td>"+fmtPct(v.wPct)+"</td>":"") + "</tr>" +
-      "</table></div>";
-  }
-  if(j.incEtf && (e1 || e2)){
-    const espan = (k, v)=> '<span><span class="k">' + k + ': </span>' + v + "</span>";
-    h += '<div class="doc-sec"><h3>' + DOC_TITLES.etf + '</h3>';
-    if(e1){
-      h += '<div class="doc-etf"' + (e2 ? ' style="margin-bottom:7px"' : "") + ">" +
-        espan("Qty loaded as of", fmtDT(parseDTL(j.e1AsOf))) +
-        espan("Total quantity", fmtN(pNum(j.e1Total))) +
-        espan("Quantity loaded", fmtN(pNum(j.e1Loaded))) +
-        espan("Rate/hr", fmtN(pNum(j.e1Rate))) +
-        '<span><span class="k">ETF: </span><b>' + (e1.etf ? fmtDT(e1.etf) : "&mdash;") + "</b></span>" +
-      "</div>";
-    }
-    if(e2){
-      h += '<div class="doc-etf">' +
-        espan("Quantity", fmtN(pNum(j.e2Qty))) +
-        espan("Rate/hr", fmtN(pNum(j.e2Rate))) +
-        '<span><span class="k">ETF: </span><b>' + (e2.etf ? fmtDT(e2.etf) : "&mdash;") + "</b></span>" +
-      "</div>";
-    }
-    h += "</div>";
-  }
-  const rr = computeRate(j);
-  if(j.incRate && rr && rr.rate != null){
-    h += '<div class="doc-sec"><h3>' + DOC_TITLES.rate + '</h3><div class="doc-etf">' +
-      '<span><span class="k">Hours: </span><b>' + fmtN(rr.hours) + "</b></span>" +
-      '<span><span class="k">Rate / hr: </span><b>' + fmtN(rr.rate) + "</b></span>" +
-      "</div></div>";
-  }
+  const vol = j.incVol ? docVolHTML(j) : "";
+  if(vol) h += '<div class="doc-sec"><h3>' + DOC_TITLES.vol + "</h3>" + vol + "</div>";
+  const etf = j.incEtf ? docEtfHTML(j) : "";
+  if(etf) h += '<div class="doc-sec"><h3>' + DOC_TITLES.etf + "</h3>" + etf + "</div>";
+  const rate = j.incRate ? docRateHTML(j) : "";
+  if(rate) h += '<div class="doc-sec"><h3>' + DOC_TITLES.rate + "</h3>" + rate + "</div>";
+  return h + docTailHTML(j);
+}
+function docMultiHTML(j, sel){
+  const views = sel.map(i => pview(j, i));
+  let h = docMastHTML(uniqText(views.map(v => v.jobNo)).join(" / "), j.asOf);
+  const plines = sel.map((i, x) => ["P" + (i + 1), String(views[x].cargo || "").trim().toUpperCase() || "—", views[x].operation].filter(Boolean).join(" · "));
+  h += '<div class="doc-sec"><div class="doc-grid">' +
+    kv(j.incVslLbl === false ? "" : "Vsl / Boat", j.vessel) + kvBarges(j.incVslLbl === false ? "" : "Barge(s)", j.barges) + kv("Port", j.port) + kv("VEF", j.vef) +
+    kv("Status", j.status) +
+    '<div class="doc-kv"><div class="k">Parcels</div><div class="v">' + plines.map(x => "<div>" + esc(x) + "</div>").join("") + "</div></div>" +
+    "</div></div>";
+  /* vessel / tow times, shared by every parcel */
+  const kt = j.incTimes !== false ? timeRows(activeTimes(j).filter(f => !f.pcl), j) : "";
+  if(kt) h += '<div class="doc-sec"><h3>' + DOC_TITLES.times + '</h3><div class="doc-times">' + kt + "</div></div>";
+  sel.forEach((i, x) => {
+    const v = views[x], t = ptarget(j, i);
+    const head = ["Parcel " + (i + 1), String(v.cargo || "").trim().toUpperCase(), v.operation].filter(Boolean).join(" — ");
+    const meta = [];
+    if(String(v.sts || "").trim()) meta.push("S/T(s): <b>" + esc(String(v.sts).trim()) + "</b>");
+    if(String(t.pBarges || "").trim()) meta.push("Barge(s): <b>" + esc(String(t.pBarges).trim()) + "</b>");
+    if(String(t.pJobNo || "").trim()) meta.push("BV Job#: <b>" + esc(String(t.pJobNo).trim()) + "</b>");
+    let body = "";
+    const pt = j.incTimes !== false ? timeRows(activeTimes(j).filter(f => f.pcl), Object.assign({}, v, {customTimes: t.pCustomTimes || []})) : "";
+    if(pt) body += '<div class="doc-sub">' + DOC_TITLES.times + '</div><div class="doc-times">' + pt + "</div>";
+    const vol = j.incVol ? docVolHTML(v) : "";
+    if(vol) body += '<div class="doc-sub">' + DOC_TITLES.vol + "</div>" + vol;
+    const etf = j.incEtf ? docEtfHTML(v) : "";
+    if(etf) body += '<div class="doc-sub">' + DOC_TITLES.etf + "</div>" + etf;
+    const rate = j.incRate ? docRateHTML(v) : "";
+    if(rate) body += '<div class="doc-sub">' + DOC_TITLES.rate + "</div>" + rate;
+    h += '<div class="doc-sec"><div class="doc-ph">' + esc(head) + "</div>" +
+      (meta.length ? '<div class="doc-pmeta">' + meta.map(m => "<span>" + m + "</span>").join("") + "</div>" : "") +
+      body + "</div>";
+  });
+  return h + docTailHTML(j);
+}
+/* comments, map snapshot and update history: once per update, at the bottom */
+function docTailHTML(j){
+  let h = "";
   if(j.comments && j.comments.trim()){
     h += '<div class="doc-sec"><h3>' + DOC_TITLES.comments + '</h3><div class="doc-comments">' + esc(j.comments) + "</div></div>";
   }
@@ -2622,7 +3019,7 @@ async function generateImage(){
   const holder = document.createElement("div");
   holder.style.cssText = "position:absolute; left:-10000px; top:0; width:720px; background:#fff;";
   const clone = document.createElement("div");
-  clone.innerHTML = docHTML(j);
+  clone.innerHTML = docHTML(j, emailParcels(j, selEmail(j)));
   holder.appendChild(clone);
   document.body.appendChild(holder);
   try{
@@ -2683,7 +3080,7 @@ function cleanAddrs(s){
 }
 function emailPayload(j){
   const em = selEmail(j);
-  let subj = (em.subject && em.subject.trim()) || buildSubject(j, em.ref);
+  let subj = (em.subject && em.subject.trim()) || buildSubject(j, em.ref, em);
   if(em.relay && em.relay.trim()) subj = em.relay.trim() + " " + subj;
   const asOf = (j.asOf && j.asOf.trim()) || nowStamp();
   let body = "Please see below update info as of " + asOf + " (local central time zone).";
@@ -3119,6 +3516,14 @@ const HELP_USING = `
 </ul>
 <h3>2. Job Information section</h3>
 <p>Fill BV Job#, Vsl/Boat name, Barge(s) (use a dash if none), Operation (LOAD / DISCH / XFER — this drives the volume math), Cargo, Port, S/T(s), VEF, Status, ETA, and the Boat link. The VEF formats itself to four decimal places when you leave the field. ETA uses the same free date-time format as Movement Times (bare times pick up the auto-date) and places the job on the Job Board schedule timeline.</p>
+<h4>Parcels &mdash; more than one cargo</h4>
+<p>When a vessel or tow works several cargoes, press <b>&#43; Add parcel</b> in the Parcels card (just under Job Information). Your first cargo becomes Parcel 1 and the new one Parcel 2; add as many as you need.</p>
+<ul>
+<li><b>Entered once for the whole job:</b> BV Job#, boat, barges, port, VEF, status, ETA, and the vessel / tow movement times (arrival, NOR, docking, initial inspection, release).</li>
+<li><b>Each parcel has its own:</b> Cargo, Operation, S/T(s), hose on/off, shore tank opened/closed, commenced / suspended / resumed / completed, final inspection times, custom times, Volume comparison, both ETF calculators and the Load/Discharge rate. Optional <b>Barge(s) for this parcel</b> and <b>BV Job# for this parcel</b> cover tows where each barge carries a different grade, or a parcel nominated under its own job number &mdash; leave them blank to use the job&rsquo;s.</li>
+<li><b>Switching parcels:</b> tap a parcel tab in the Parcels card, or use the parcel picker in the Movement times / Volume / ETF / Rate headers. Those sections always show the parcel named in their header.</li>
+<li><b>Remove Parcel</b> deletes that parcel&rsquo;s cargo, times and figures. Removing down to one parcel turns the job back into a normal one-cargo job.</li>
+</ul>
 <h4>Saved boats</h4>
 <ul>
 <li><b>Save Boat:</b> with the boat name and boat link filled, press Save Boat. The pair is stored in your boat library (and syncs to your other devices when the sync dot is green).</li>
@@ -3137,6 +3542,7 @@ const HELP_USING = `
 <li><b>Relay tag:</b> defaults to <code>*BV*</code> and is prepended to the subject when the email opens. It is the Power Automate trigger keyword. Clear it on a block if you never want the tag on that email.</li>
 <li><b>Saved clients:</b> with To / CC filled, press <b>Save Client</b> and name the set (e.g. "Vitol - Products Calcasieu"). On any job, press <b>Clients</b> to search the library and one-tap <b>Use</b> the addresses into that email block. Edit or delete saved clients in the same overlay; the library syncs across devices.</li>
 <li><b>Add email / &#215;:</b> add more blocks (each with its own reference, addresses, and subject) or remove one.</li>
+<li><b>Parcels in this update</b> (multi-parcel jobs only): tick the parcels this client should see. A client with one parcel gets a normal one-cargo update for just their cargo (with that parcel&rsquo;s own barges / Job# if set); several ticked parcels give the vessel times once and a section per parcel. The generated subject follows the ticked parcels (e.g. <code>LOAD/DISCH - HS VTB/ULSD</code>), and a generated subject updates itself when you change the ticks. All ticked (the default) means new parcels are included automatically.</li>
 </ul>
 <h3>4. Movement Times</h3>
 <p>All times are free text in the form <code>7/30/26 1510</code>. Only filled boxes appear in the update image, and the image sorts them chronologically no matter what order you filled them.</p>
@@ -3148,6 +3554,8 @@ const HELP_USING = `
 </ul>
 <h4>Vessel times</h4>
 <p>Tick <b>Include vessel times</b> to add End of Sea Passage, Vessel Anchored, Anchor Aweigh, Pilot Onboard, and the two Inspector Onboard boxes, woven into the operational sequence. Untick and they leave the entry grid and the image (any values typed are kept, just hidden).</p>
+<h4>Multi-parcel jobs</h4>
+<p>The section splits in two: <b>Vessel / tow &mdash; all parcels</b> (entered once) and the selected parcel&rsquo;s own times, each with its own <b>&#43; Custom time</b> button. The auto-date carries across both, and across parcels.</p>
 <h4>Navigation</h4>
 <p>In every section: <b>Enter moves down</b> to the field below, <b>Tab moves right</b>. The Operational Comments box is the exception — Enter makes a new line there.</p>
 <h3>5. Volume Comparison</h3>
@@ -3175,7 +3583,7 @@ const HELP_USING = `
 </ul>
 <h3>9. Preview &amp; Send</h3>
 <ul>
-<li>Checkboxes at the top include or exclude Movement times, Volume comparison, ETF, and Load/discharge rate from the image; the Vsl/Boat &amp; Barge labels checkbox hides just those two label words (the vessel and barge names still print). With multiple email blocks, chips let you pick which email Open email uses.</li>
+<li>Checkboxes at the top include or exclude Movement times, Volume comparison, ETF, and Load/discharge rate from the image; the Vsl/Boat &amp; Barge labels checkbox hides just those two label words (the vessel and barge names still print). With multiple email blocks, chips let you pick which email Open email uses &mdash; on a multi-parcel job the preview and image switch to that email&rsquo;s parcels.</li>
 <li><b>Create image</b> renders the update exactly as previewed — your print-range copy. Then: <b>Copy image</b>, <b>Share &#8594; Mail</b> (iPhone: image lands in the compose body), <b>Mail via Shortcut</b> (Apple: fully assembled email — see section 11), or <b>Save PNG</b>.</li>
 <li><b>Open email</b> opens a message with To / CC / Subject (relay tag included) and the body text filled — AND auto-copies the image so it is one paste away (long-press &#8594; Paste on the phone, Ctrl/Cmd+V on desktop).</li>
 </ul>
