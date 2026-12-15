@@ -309,6 +309,11 @@ body.dark .imptbl select{background:#0F1830; color:var(--ink); border-color:var(
 .bqt .bqdel{border:1px solid #F0C4CA; background:#fff; color:var(--red); border-radius:8px; width:30px; height:30px; font-size:15px; line-height:1;}
 .bq-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; align-items:center;}
 .fld input[readonly]{background:#F1F4F9; color:var(--deep);}
+/* in-transit difference (V.2.9) */
+#itRow{margin-bottom:12px;}
+#itBargeBox{margin-top:12px;}
+input.lnk::placeholder{color:var(--deep); opacity:.7; font-style:italic;}
+.calc td.pend{color:var(--hint); font-style:italic;}
 body.dark .bqt input{background:#0F1830; color:var(--ink); border-color:var(--line);}
 body.dark .fld input[readonly]{background:#16203A;}
 @media(max-width:560px){ .bqt th{font-size:9.5px;} .bqt td{padding:3px 2px;} .bqt input{padding:6px 4px; font-size:13px;} .bqt td.n{font-size:12px;} .bqt .dcol{display:none;} .bqt .bqdel{width:26px; height:28px;} }
@@ -536,6 +541,18 @@ body.dark .fld input[readonly]{background:#16203A;}
       </div>
     </div>
     <div class="card">
+      <div class="dsec" id="dsecTransit">
+      <div class="card-h"><h2>In-transit difference</h2><select class="psel" data-psel="1" title="Parcel shown"></select><span class="chev" style="margin-left:auto">&#9662;</span></div>
+      <div class="card-b">
+        <div id="itRow"></div>
+        <div class="grid2" id="secTransit"></div>
+        <div id="itBargeBox"></div>
+        <div class="calc" id="transitCalc"></div>
+        <p class="hintline">Difference = disport arrival &minus; loadport departure, so a loss in transit shows negative; % is of the loadport departure. On a DISCH job the disport arrival comes from Volume comparison, on a LOAD job the loadport departure &mdash; type a figure to override it, clear it to link again.</p>
+      </div>
+      </div>
+    </div>
+    <div class="card">
       <div class="dsec" id="dsecVol">
       <div class="card-h"><h2>Volume comparison</h2><select class="psel" data-psel="1" title="Parcel shown"></select><span class="chev" style="margin-left:auto">&#9662;</span></div>
       <div class="card-b">
@@ -682,7 +699,7 @@ body.dark .fld input[readonly]{background:#16203A;}
 
 <script>
 "use strict";
-const APP_VERSION = "V.2.8.0";
+const APP_VERSION = "V.2.9.0";
 /* Update image render scale. Layout is 720px wide, so final PNG width = 720 * IMG_SCALE.
    1 => 720px (current, smallest readable). 1.25 => 900px. 1.5 => 1080px. 2 => 1440px (original, very large). */
 const IMG_SCALE = 1;
@@ -803,11 +820,16 @@ function migrate(j){
   if(!Array.isArray(j.pCustomTimes)) j.pCustomTimes = [];
   if(j.qtyUnit == null) j.qtyUnit = "";   /* V.2.7: quantity units, blank = none printed */
   if(!Array.isArray(j.bargeQty)) j.bargeQty = [];   /* V.2.8: per-barge open / close [{name, open, close}] */
+  /* V.2.9: in-transit difference. incTransit stays unset until the job's switch is used
+     (unset = off, and the first typed figure turns it on) */
+  TRANSIT_FIELDS.forEach(f => { if(j[f.k] == null) j[f.k] = ""; });
+  if(!Array.isArray(j.itBarge)) j.itBarge = [];   /* [{name, load, disp}] */
   j.parcels.forEach(p => {
     if(!p.id) p.id = uid();
     PARCEL_KEYS.forEach(k => { if(!(k in p)) p[k] = ""; });
     if(!Array.isArray(p.pCustomTimes)) p.pCustomTimes = [];
     if(!Array.isArray(p.bargeQty)) p.bargeQty = [];
+    if(!Array.isArray(p.itBarge)) p.itBarge = [];
   });
 }
 let boats = [];
@@ -1068,6 +1090,7 @@ const DOC_TITLES = {
   times: "Movement times",
   rate: "Load / discharge rate",
   vol: "Volume comparison (unconfirmed)",
+  transit: "In-transit difference (unconfirmed)",
   etf: "Estimated time of finish",
   comments: "Operational Comments",
   position: "Vessel position"
@@ -1149,7 +1172,12 @@ const VOL_FIELDS = [
   {k:"vDpt",   l:"Vsl/Bg departure", num:true, ph:"ex: 0.00", fmt:true},
   {k:"vef",    l:"VEF", num:true, ph:"ex: 1.0000", fmt:true}
 ];
-const FMT_DP = {vShore:2, vArr:2, vDpt:2, vef:4, e1Total:2, e1Loaded:2, e1Rate:2, e2Qty:2, e2Rate:2, rQty:2};
+/* in-transit difference (V.2.9): typed figures; each may be blank and linked to Volume comparison */
+const TRANSIT_FIELDS = [
+  {k:"itLoad", l:"Vsl/Bg departure (Loadport)", num:true, ph:"ex: 16,000.00", fmt:true},
+  {k:"itDisp", l:"Vsl/Bg arrival (Disport)", num:true, ph:"ex: 15,987.60", fmt:true}
+];
+const FMT_DP = {itLoad:2, itDisp:2, vShore:2, vArr:2, vDpt:2, vef:4, e1Total:2, e1Loaded:2, e1Rate:2, e2Qty:2, e2Rate:2, rQty:2};
 const ETF1_FIELDS = [
   {k:"e1AsOf",  l:"Qty loaded as of", type:"datetime-local"},
   {k:"e1Total", l:"Total quantity", num:true, ph:"ex: 165,000"},
@@ -1184,10 +1212,11 @@ const PARCEL_KEYS = [].concat(
   PARCEL_FIELDS.map(f => f.k),
   MOVE_TIMES.filter(f => f.pcl).map(f => f.k),
   VOL_FIELDS.filter(f => f.k !== "vef").map(f => f.k),   /* VEF is the vessel's, shared */
+  TRANSIT_FIELDS.map(f => f.k),
   ETF1_FIELDS.map(f => f.k), ETF2_FIELDS.map(f => f.k), RATE_FIELDS.map(f => f.k));
-const PARCEL_KEYSET = new Set(PARCEL_KEYS.concat(["pCustomTimes", "bargeQty"]));
+const PARCEL_KEYSET = new Set(PARCEL_KEYS.concat(["pCustomTimes", "bargeQty", "itBarge"]));
 function blankParcel(){
-  const p = {id: uid(), pCustomTimes: [], bargeQty: []};
+  const p = {id: uid(), pCustomTimes: [], bargeQty: [], itBarge: []};
   PARCEL_KEYS.forEach(k => { p[k] = ""; });
   return p;
 }
@@ -1213,6 +1242,7 @@ function pview(j, idx){
   if(t !== j) PARCEL_KEYS.forEach(k => { v[k] = t[k]; });
   v.customTimes = (j.customTimes || []).concat(t.pCustomTimes || []);
   v.bargeQty = Array.isArray(t.bargeQty) ? t.bargeQty : [];   /* per-barge open / close (V.2.8) */
+  v.itBarge = Array.isArray(t.itBarge) ? t.itBarge : [];      /* per-barge in-transit (V.2.9) */
   if(isMulti(j)){
     if(t.pBarges && String(t.pBarges).trim()) v.barges = String(t.pBarges).trim();
     if(t.pJobNo && String(t.pJobNo).trim()) v.jobNo = String(t.pJobNo).trim();
@@ -1245,8 +1275,8 @@ function jobOpsCargo(j){
 function blankJob(){
   const j = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), customTimes: [],
     status:"1.1 Pending", incVol:true, incEtf:false, incTimes:true, incRate:false, incVslLbl:true, asOf:"", comments:"", refNo:"", mapImg:"", updateHistory:"",
-    emails:[{to:"", cc:"", subject:"", ref:"", relay:"*BV*"}], sendIdx:0, parcels:[], pCustomTimes:[], bargeQty:[] };
-  [].concat(JOB_FIELDS, PARCEL_FIELDS, MOVE_TIMES, VOL_FIELDS, ETF1_FIELDS, ETF2_FIELDS, RATE_FIELDS)
+    emails:[{to:"", cc:"", subject:"", ref:"", relay:"*BV*"}], sendIdx:0, parcels:[], pCustomTimes:[], bargeQty:[], itBarge:[] };
+  [].concat(JOB_FIELDS, PARCEL_FIELDS, MOVE_TIMES, VOL_FIELDS, TRANSIT_FIELDS, ETF1_FIELDS, ETF2_FIELDS, RATE_FIELDS)
     .forEach(f => { if(!(f.k in j)) j[f.k] = ""; });
   return j;
 }
@@ -1892,6 +1922,7 @@ function renderParcelSections(j){
   renderTimes(j);
   document.getElementById("secVol").innerHTML = VOL_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
   renderBargeQty(j);
+  renderTransit(j);
   document.getElementById("secEtf1").innerHTML = ETF1_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
   document.getElementById("secEtf2").innerHTML = ETF2_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
   document.getElementById("secRate").innerHTML = RATE_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
@@ -1900,6 +1931,7 @@ function renderParcelSections(j){
   document.getElementById("dsecEtf1").classList.toggle("closed", !hasVal(ETF1_FIELDS));
   document.getElementById("dsecEtf2").classList.toggle("closed", !hasVal(ETF2_FIELDS));
   document.getElementById("dsecRate").classList.toggle("closed", !hasVal(RATE_FIELDS));
+  document.getElementById("dsecTransit").classList.toggle("closed", !(j.incTransit || hasVal(TRANSIT_FIELDS) || pv.itBarge.length));
   refreshParcelLabels(j);
 }
 /* Parcel names in the tabs and the header switchers (live while typing a cargo) */
@@ -2052,6 +2084,204 @@ document.getElementById("bargeQtyBox").addEventListener("change", (e)=>{
   if(n != null){ r[ds.bqk] = fmt2(n); e.target.value = r[ds.bqk]; }
   bargeChanged(j, true);
 });
+/* ---------- in-transit difference (V.2.9) ----------
+   Loadport departure vs disport arrival, per parcel: difference = arrival - departure (a loss
+   shows negative), % of the loadport departure. The side this job measured is linked to
+   Volume comparison - DISCH: disport arrival = Vsl/Bg arrival; LOAD: loadport departure =
+   Vsl/Bg departure - unless a figure is typed over it (clearing it links again). Per-barge
+   rows itBarge [{name, load, disp}] link the same way to the Volume comparison barge with the
+   same name, and their totals drive the two figures. Nothing derived is stored. */
+function transitLink(j){
+  const op = String((j && j.operation) || "").trim().toUpperCase();
+  return op === "DISCH" ? "disp" : op === "LOAD" ? "load" : "";
+}
+const bargeKey = (s)=> String(s || "").trim().toUpperCase().replace(/\s+/g, " ");
+const r2 = (n)=> n == null ? null : Math.round(n * 100) / 100;
+/* rows with their effective figures (typed, else linked); j = a parcel view */
+function itRowVals(j){
+  const link = transitLink(j);
+  const vrows = Array.isArray(j.bargeQty) ? j.bargeQty : [];
+  return (Array.isArray(j.itBarge) ? j.itBarge : []).map(r => {
+    let lk = null;
+    if(link && bargeKey(r.name)){
+      const m = vrows.find(x => bargeKey(x.name) === bargeKey(r.name));
+      if(m) lk = pNum(link === "disp" ? m.open : m.close);
+    }
+    const tl = pNum(r.load), td = pNum(r.disp);
+    const load = tl != null ? tl : (link === "load" ? lk : null);
+    const disp = td != null ? td : (link === "disp" ? lk : null);
+    const diff = (load != null && disp != null) ? r2(disp - load) : null;
+    return {name: r.name || "", load: load, disp: disp, diff: diff, pct: (diff != null && load) ? diff / load : null,
+      lk: lk, loadLinked: tl == null && link === "load" && lk != null, dispLinked: td == null && link === "disp" && lk != null};
+  });
+}
+function computeTransit(j){
+  const link = transitLink(j);
+  const rows = itRowVals(j);
+  const sum = (c)=>{ let any = false, s = 0; rows.forEach(r => { if(r[c] != null){ any = true; s += r[c]; } }); return any ? r2(s) : null; };
+  const rl = sum("load"), rd = sum("disp");
+  const tl = pNum(j.itLoad), td = pNum(j.itDisp);
+  const linkedL = link === "load" ? pNum(j.vDpt) : null, linkedD = link === "disp" ? pNum(j.vArr) : null;
+  const load = rl != null ? rl : (tl != null ? tl : linkedL);
+  const disp = rd != null ? rd : (td != null ? td : linkedD);
+  const diff = (load != null && disp != null) ? r2(disp - load) : null;
+  return {link: link, rows: rows, load: load, disp: disp, diff: diff, pct: (diff != null && load) ? diff / load : null,
+    rowsL: rl != null, rowsD: rd != null, typedL: tl != null, typedD: td != null, linkedL: linkedL, linkedD: linkedD};
+}
+/* the first in-transit figure typed turns the job's switch on, unless it was set by hand */
+function transitAutoOn(j){
+  if(j.incTransit != null) return;
+  j.incTransit = true;
+  const cb = document.getElementById("cbTransit");
+  if(cb){ cb.checked = true; cb.parentElement.classList.add("on"); }
+}
+function renderTransit(j){
+  const idx = state.pIdx || 0;
+  const pv = pview(j, idx);
+  document.getElementById("itRow").innerHTML =
+    '<label class="toggle' + (j.incTransit ? " on" : "") + '"><input type="checkbox" id="cbTransit"' + (j.incTransit ? " checked" : "") + ">Include in update</label>" +
+    '<span class="lblhint" style="margin-left:8px;">' + (isMulti(j) ? "every parcel in the update; " : "") + "missing figures print &ldquo;Pending&rdquo;</span>";
+  document.getElementById("cbTransit").onchange = (e)=>{
+    const jj = activeJob(); if(!jj) return;
+    jj.incTransit = e.target.checked; e.target.parentElement.classList.toggle("on", e.target.checked);
+    jj.updatedAt = Date.now(); persist();
+  };
+  document.getElementById("secTransit").innerHTML = TRANSIT_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
+  TRANSIT_FIELDS.forEach(f => {
+    const el = document.querySelector('#secTransit [data-k="' + f.k + '"]');
+    if(el && el.previousElementSibling) el.previousElementSibling.insertAdjacentHTML("beforeend", ' <span class="lblhint" data-ith="' + f.k + '"></span>');
+  });
+  renderItBarge(j);
+}
+function renderItBarge(j){
+  const box = document.getElementById("itBargeBox"); if(!box) return;
+  const idx = state.pIdx || 0;
+  const t = ptarget(j, idx);
+  const rows = Array.isArray(t.itBarge) ? t.itBarge : [];
+  if(!rows.length){
+    box.innerHTML = '<div class="bq-btns"><button class="btn btn-sm" type="button" id="itStart">&#43;&nbsp; Per-barge figures</button>' +
+      '<span class="lblhint">each barge&rsquo;s loadport departure and disport arrival, added up</span></div>';
+    document.getElementById("itStart").onclick = ()=>{
+      const jj = activeJob(); const ii = state.pIdx || 0; const tt = ptarget(jj, ii);
+      const vq = (tt.bargeQty || []).map(r => String(r.name || "").trim()).filter(Boolean);
+      const names = vq.length ? vq : bargeNames(jj, ii);
+      tt.itBarge = (names.length ? names : ["", ""]).map(n => ({name: n, load: "", disp: ""}));
+      if(jj.incItBarge == null) jj.incItBarge = true;
+      jj.updatedAt = Date.now(); persist(); renderItBarge(jj); refreshTransit();
+      const first = box.querySelector('input[data-itk="load"]'); if(first) first.focus();
+    };
+    return;
+  }
+  box.innerHTML = '<table class="bqt"><tr><th style="width:27%">Barge</th><th>Departure (loadport)</th><th>Arrival (disport)</th>' +
+      '<th class="dcol" style="text-align:right">Diff</th><th class="dcol" style="text-align:right">%</th><th></th></tr>' +
+    rows.map((r, i) =>
+      "<tr><td><input data-iti=\"" + i + "\" data-itk=\"name\" value=\"" + esc(r.name || "") + "\" placeholder=\"Barge\"></td>" +
+      "<td><input data-iti=\"" + i + "\" data-itk=\"load\" value=\"" + esc(r.load || "") + "\" inputmode=\"decimal\" placeholder=\"0.00\"></td>" +
+      "<td><input data-iti=\"" + i + "\" data-itk=\"disp\" value=\"" + esc(r.disp || "") + "\" inputmode=\"decimal\" placeholder=\"0.00\"></td>" +
+      '<td class="n dcol" data-itd="' + i + '"></td><td class="n dcol" data-itp="' + i + '"></td>' +
+      '<td><button class="bqdel" type="button" data-itdel="' + i + '" title="Remove this barge">&#215;</button></td></tr>'
+    ).join("") +
+    '<tr class="tot"><td>Total <span class="lblhint" id="itMiss" title="Some barges are missing a figure"></span></td>' +
+      '<td class="n" id="itTl"></td><td class="n" id="itTd"></td><td class="n dcol" id="itTx"></td><td class="n dcol" id="itTp"></td><td></td></tr></table>' +
+    '<div class="bq-btns"><button class="btn btn-sm" type="button" id="itAdd">&#43; Barge</button>' +
+      '<button class="btn btn-sm" type="button" id="itClear" style="color:var(--red); border-color:#F0C4CA;">Remove per-barge figures</button>' +
+      '<span class="lblhint">totals fill the loadport departure &amp; disport arrival</span></div>';
+  box.querySelectorAll("[data-itdel]").forEach(b => b.onclick = ()=>{
+    const jj = activeJob(); const tt = ptarget(jj, state.pIdx || 0);
+    tt.itBarge.splice(+b.dataset.itdel, 1);
+    jj.updatedAt = Date.now(); persist(); renderItBarge(jj); refreshTransit();
+  });
+  document.getElementById("itAdd").onclick = ()=>{
+    const jj = activeJob(); const tt = ptarget(jj, state.pIdx || 0);
+    tt.itBarge.push({name: "", load: "", disp: ""});
+    jj.updatedAt = Date.now(); persist(); renderItBarge(jj); refreshTransit();
+    const ins = box.querySelectorAll('input[data-itk="name"]'); if(ins.length) ins[ins.length - 1].focus();
+  };
+  document.getElementById("itClear").onclick = ()=>{
+    if(!confirm("Remove the per-barge in-transit list? The typed totals are kept as the loadport / disport figures.")) return;
+    const jj = activeJob(); const ii = state.pIdx || 0; const tt = ptarget(jj, ii);
+    const tr = computeTransit(pview(jj, ii));
+    /* keep what the rows added up to, except a side that is linked to Volume comparison */
+    if(tr.rowsL && tr.link !== "load") tt.itLoad = fmt2(tr.load);
+    if(tr.rowsD && tr.link !== "disp") tt.itDisp = fmt2(tr.disp);
+    tt.itBarge = [];
+    jj.updatedAt = Date.now(); persist(); renderTransit(jj); refreshTransit();
+  };
+}
+/* figures, links, totals and the calc table for the parcel on screen (no re-render: keeps focus) */
+function refreshTransit(){
+  const aj = activeJob(); if(!aj) return;
+  const calc = document.getElementById("transitCalc"); if(!calc) return;
+  const pv = pview(aj, state.pIdx || 0);
+  const tr = computeTransit(pv);
+  const P = (n, f)=> n == null ? '<td class="pend">Pending</td>' : "<td>" + f(n) + "</td>";
+  const u = String(pv.qtyUnit || "").trim();
+  calc.innerHTML = "<table><tr><th></th><th>Figures" + (u ? " (" + esc(u) + ")" : "") + "</th></tr>" +
+    "<tr><td>Vsl/Bg Departure (Loadport)</td>" + P(tr.load, fmtN) + "</tr>" +
+    "<tr><td>Vsl/Bg Arrival (Disport)</td>" + P(tr.disp, fmtN) + "</tr>" +
+    "<tr><td>In-transit Difference</td>" + P(tr.diff, fmtN) + "</tr>" +
+    "<tr><td>% Difference</td>" + P(tr.pct, fmtPct) + "</tr></table>";
+  /* the two figure boxes: driven by rows (read-only total), or linked (placeholder), or typed */
+  [["itLoad", "load", tr.rowsL, tr.typedL, tr.linkedL, "Vsl/Bg departure"], ["itDisp", "disp", tr.rowsD, tr.typedD, tr.linkedD, "Vsl/Bg arrival"]].forEach(([k, c, rowsDrive, typed, linked, vname]) => {
+    const el = document.querySelector('#secTransit [data-k="' + k + '"]');
+    const hint = document.querySelector('#secTransit [data-ith="' + k + '"]');
+    if(!el) return;
+    const f = TRANSIT_FIELDS.find(x => x.k === k);
+    el.readOnly = rowsDrive;
+    if(rowsDrive){
+      if(document.activeElement !== el) el.value = fmt2(tr[c]);
+      el.classList.remove("lnk"); el.placeholder = f.ph;
+      if(hint) hint.textContent = "total of the barges below";
+    } else {
+      if(document.activeElement !== el) el.value = pv[k] || "";
+      const lk = linked != null && !typed;
+      el.classList.toggle("lnk", lk);
+      el.placeholder = linked != null ? fmt2(linked) : f.ph;
+      if(hint) hint.textContent = linked == null ? "" : (typed ? "overrides " + vname + " — clear to link" : "= " + vname + " — type to override");
+    }
+  });
+  /* per-barge rows */
+  const box = document.getElementById("itBargeBox");
+  if(!box || !tr.rows.length) return;
+  const cell = (n, f)=> n == null ? "&mdash;" : f(n);
+  tr.rows.forEach((r, i) => {
+    ["load", "disp"].forEach(c => {
+      const inp = box.querySelector('input[data-iti="' + i + '"][data-itk="' + c + '"]');
+      if(!inp) return;
+      const lk = c === "load" ? r.loadLinked : r.dispLinked;
+      inp.classList.toggle("lnk", lk || (r.lk != null && tr.link === c));
+      inp.placeholder = (r.lk != null && tr.link === c) ? fmt2(r.lk) : "0.00";
+      inp.title = (r.lk != null && tr.link === c) ? "From the Volume comparison barge — type to override" : "";
+    });
+    const d = box.querySelector('[data-itd="' + i + '"]'); if(d) d.innerHTML = cell(r.diff, fmtN);
+    const p = box.querySelector('[data-itp="' + i + '"]'); if(p) p.innerHTML = cell(r.pct, fmtPct);
+  });
+  const set = (id, v)=>{ const el = document.getElementById(id); if(el) el.innerHTML = v; };
+  const rl = tr.rowsL ? tr.load : null, rd = tr.rowsD ? tr.disp : null;
+  const rx = (rl != null && rd != null) ? r2(rd - rl) : null;
+  set("itTl", cell(rl, fmtN)); set("itTd", cell(rd, fmtN)); set("itTx", cell(rx, fmtN)); set("itTp", cell((rx != null && rl) ? rx / rl : null, fmtPct));
+  const miss = tr.rows.some(r => (r.load == null) !== (r.disp == null) || (rl != null && r.load == null) || (rd != null && r.disp == null));
+  set("itMiss", miss ? "&#9888; incomplete" : "");
+}
+document.getElementById("itBargeBox").addEventListener("input", (e)=>{
+  const ds = e.target.dataset || {};
+  if(ds.iti == null) return;
+  const j = activeJob(); if(!j) return;
+  const r = (ptarget(j, state.pIdx || 0).itBarge || [])[+ds.iti]; if(!r) return;
+  r[ds.itk] = e.target.value;
+  if(ds.itk !== "name" && String(e.target.value).trim()) transitAutoOn(j);
+  j.updatedAt = Date.now(); persist();
+  refreshTransit();
+});
+document.getElementById("itBargeBox").addEventListener("change", (e)=>{
+  const ds = e.target.dataset || {};
+  if(ds.iti == null || ds.itk === "name") return;
+  const j = activeJob(); if(!j) return;
+  const r = (ptarget(j, state.pIdx || 0).itBarge || [])[+ds.iti]; if(!r) return;
+  const n = pNum(e.target.value);
+  if(n != null){ r[ds.itk] = fmt2(n); e.target.value = r[ds.itk]; j.updatedAt = Date.now(); persist(); }
+  refreshTransit();
+});
 function renderParcels(j){
   const box = document.getElementById("secParcels");
   const multi = isMulti(j);
@@ -2119,6 +2349,7 @@ function removeParcel(idx){
     PARCEL_KEYS.forEach(k => { j[k] = (p2[k] == null) ? "" : p2[k]; });
     j.pCustomTimes = Array.isArray(p2.pCustomTimes) ? p2.pCustomTimes : [];
     j.bargeQty = Array.isArray(p2.bargeQty) ? p2.bargeQty : [];
+    j.itBarge = Array.isArray(p2.itBarge) ? p2.itBarge : [];
     j.emails.forEach(em => {
       if(Array.isArray(em.parcels)) em.parcels = em.parcels.filter(id => id !== P1_ID).map(id => id === p2.id ? P1_ID : id);
     });
@@ -2447,6 +2678,28 @@ function showImportReview(res, srcName){
     if(c === String(val).trim() || (pNum(c) != null && pNum(c) === pNum(val) && /^[\d,.\-]+$/.test(String(val)))){ same++; return; }
     items.push({grp: grp, k: k, label: label, val: String(val), cur: c, on: !c, src: src || ""});
   };
+  /* a report from the other port (LOAD report into a DISCH job, or the reverse): its times and
+     figures aren't this job's, so offer only its barge figures, for the In-transit difference */
+  const jobOp = String(pview(j, idx).operation || "").trim().toUpperCase();
+  const cross = (res.operation === "LOAD" && jobOp === "DISCH") ? "load" : (res.operation === "DISCH" && jobOp === "LOAD") ? "disp" : "";
+  let note = "";
+  if(cross){
+    res = Object.assign({}, res, {unmatched: []});
+    const isL = cross === "load";
+    const tot = isL ? res.vDpt : res.vArr;
+    note = "This is a " + res.operation + " report and the job is a " + jobOp + ", so only its " + (isL ? "departure" : "arrival") +
+      " figures are offered, for the In-transit difference (" + (isL ? "loadport departure" : "disport arrival") + ").";
+    if(tot != null) add("In-transit difference", isL ? "itLoad" : "itDisp", isL ? "Vsl/Bg departure (Loadport)" : "Vsl/Bg arrival (Disport)", fmt2(tot));
+    if(res.barges.length > 1){
+      const curRows = ptarget(j, idx).itBarge || [];
+      const filled = curRows.some(r => pNum(r[cross]) != null);
+      items.push({grp: "In-transit difference", k: "itBarge", col: cross, label: "Per-barge " + (isL ? "loadport departure" : "disport arrival"),
+        val: res.barges.map(b => b.name + ":  " + fmt2(isL ? b.close : b.open)).join("\n"),
+        cur: curRows.length ? curRows.length + " barge" + (curRows.length > 1 ? "s" : "") + " entered" : "", on: !filled,
+        rows: res.barges.map(b => ({name: b.name, val: fmt2(isL ? b.close : b.open)}))});
+    }
+  }
+  if(!cross){
   if(res.jobNo) add("Job", "jobNo", "BV Job#", res.jobNo);
   if(res.operation) add("Job", "operation", "Operation", res.operation);
   if(res.cargo) add("Job", "cargo", "Cargo", res.cargo);
@@ -2463,13 +2716,15 @@ function showImportReview(res, srcName){
       cur: curRows.length ? curRows.length + " barge" + (curRows.length > 1 ? "s" : "") + " entered" : "", on: !curRows.length,
       rows: res.barges.map(b => ({name: b.name, open: fmt2(b.open), close: fmt2(b.close)}))});
   }
+  }
   state._imp = {items: items, unmatched: res.unmatched};
   const box = document.getElementById("impReview");
   if(!items.length && !res.unmatched.length){
     box.innerHTML = '<div class="empty" style="padding:24px 8px;">Nothing new found in ' + esc(srcName) + (same ? " \u2014 " + same + " value" + (same > 1 ? "s" : "") + " already match the job." : ".") +
       '</div><div style="display:flex;"><button class="btn btn-sm" type="button" id="impBack">&#8249; Back</button></div>';
   } else {
-    let h = '<p class="hintline" style="margin-top:0;">From <b>' + esc(srcName) + "</b>" + (isMulti(j) ? " into <b>" + esc(parcelName(j, idx)) + "</b> (and the shared vessel times)" : "") +
+    let h = (note ? '<p class="hintline" style="margin-top:0; color:var(--deep);"><b>' + esc(note) + "</b></p>" : "") +
+      '<p class="hintline" style="margin-top:0;">From <b>' + esc(srcName) + "</b>" + (isMulti(j) ? " into <b>" + esc(parcelName(j, idx)) + "</b> (and the shared vessel times)" : "") +
       ". Empty fields are ticked; tick any you want to replace." + (same ? " " + same + " value" + (same > 1 ? "s" : "") + " already match." : "") + "</p>" +
       '<table class="imptbl"><tr><th></th><th>Field</th><th>From the report</th><th>Now in the job</th></tr>';
     let lastG = "";
@@ -2510,7 +2765,19 @@ function applyImport(){
     if(it.k === "bargeQty"){
       ptarget(j, idx).bargeQty = it.rows.map(r => Object.assign({}, r));
       if(j.incBargeQty == null) j.incBargeQty = true;
+    } else if(it.k === "itBarge"){
+      /* merge into the in-transit rows by barge name; new names become new rows */
+      const t = ptarget(j, idx);
+      if(!Array.isArray(t.itBarge)) t.itBarge = [];
+      it.rows.forEach(r => {
+        const m = t.itBarge.find(x => bargeKey(x.name) === bargeKey(r.name));
+        if(m) m[it.col] = r.val;
+        else t.itBarge.push(Object.assign({name: r.name, load: "", disp: ""}, {[it.col]: r.val}));
+      });
+      if(j.incItBarge == null) j.incItBarge = true;
+      transitAutoOn(j);
     } else {
+      if(it.k === "itLoad" || it.k === "itDisp") transitAutoOn(j);
       tgt(it.k)[it.k] = it.val;
       if(VSL.has(it.k)) vsl = true;
     }
@@ -3000,6 +3267,7 @@ document.getElementById("view-edit").addEventListener("input", (e)=>{
   }
   if(!ds.k) return;
   fieldTarget(j, ds.k)[ds.k] = e.target.value; j.updatedAt = Date.now();   /* parcel fields -> the parcel being edited */
+  if((ds.k === "itLoad" || ds.k === "itDisp") && String(e.target.value).trim()) transitAutoOn(j);
   if(ds.k === "vef") mirrorField("vef", e.target);
   persist(); refreshCalcs();
   if(ds.k === "vShore" || ds.k === "vArr" || ds.k === "vDpt") syncRateQty(j);
@@ -3170,6 +3438,7 @@ function refreshCalcs(){
     "<tr><td>Hours</td><td>" + fmtN(r.hours) + "</td></tr>" +
     '<tr><td>Calculated rate / hr</td><td class="big">' + fmtN(r.rate) + qu(j) + "</td></tr></table>"
     : '<span style="color:var(--hint)">Enter comm, comp &amp; quantity to calculate.</span>';
+  refreshTransit();
 }
 document.getElementById("btnDup").onclick = ()=>{
   const j = activeJob(); if(!j) return;
@@ -3209,8 +3478,18 @@ const TOGGLES = [
 function renderPreview(){
   const j = activeJob(); if(!j) return;
   if(j.incVslLbl === undefined) j.incVslLbl = true;   /* older jobs: labels on */
-  const hasBq = Array.from({length: parcelCount(j)}, (_, i) => ptarget(j, i)).some(t => Array.isArray(t.bargeQty) && t.bargeQty.length);
-  const toggles = hasBq ? TOGGLES.slice(0, 2).concat([{k:"incBargeQty", l:"Per-barge figures"}], TOGGLES.slice(2)) : TOGGLES;
+  const ts = Array.from({length: parcelCount(j)}, (_, i) => ptarget(j, i));
+  const hasBq = ts.some(t => Array.isArray(t.bargeQty) && t.bargeQty.length);
+  const hasIt = ts.some(t => Array.isArray(t.itBarge) && t.itBarge.length);
+  const toggles = [];
+  TOGGLES.forEach(t => {
+    if(t.k === "incVol"){
+      toggles.push({k:"incTransit", l:"In-transit difference"});
+      if(hasIt) toggles.push({k:"incItBarge", l:"Per-barge in-transit"});
+    }
+    toggles.push(t);
+    if(t.k === "incVol" && hasBq) toggles.push({k:"incBargeQty", l:"Per-barge figures"});
+  });
   document.getElementById("prevToggles").innerHTML = toggles.map(t =>
     '<label class="toggle' + (j[t.k]?" on":"") + '"><input type="checkbox" data-t="' + t.k + '"' + (j[t.k]?" checked":"") + ">" + t.l + "</label>"
   ).join("");
@@ -3326,6 +3605,27 @@ function docBargeHTML(j){
     (rows.length > 1 ? '<tr class="hl"><td>Total</td><td>' + cell(so) + "</td><td>" + cell(sc) + "</td><td>" + cell(dif(so, sc)) + "</td></tr>" : "") +
     "</table>";
 }
+/* in-transit section (V.2.9): per-barge table (optional), then the totals; blanks print Pending */
+function docTransitHTML(j){
+  const tr = computeTransit(j);
+  const P = (n, f)=> n == null ? "Pending" : f(n);
+  let h = "";
+  const rows = tr.rows.filter(r => String(r.name).trim() || r.load != null || r.disp != null);
+  if(j.incItBarge && rows.length){
+    const rl = tr.rowsL ? tr.load : null, rd = tr.rowsD ? tr.disp : null;
+    const rx = (rl != null && rd != null) ? r2(rd - rl) : null;
+    h += '<table class="doc-vol doc-bq"><tr><th>Barge</th><th>Departure (Loadport)</th><th>Arrival (Disport)</th><th>Difference</th><th>%</th></tr>' +
+      rows.map(r => "<tr><td>" + esc(r.name) + "</td><td>" + P(r.load, fmtN) + "</td><td>" + P(r.disp, fmtN) + "</td><td>" + P(r.diff, fmtN) + "</td><td>" + P(r.pct, fmtPct) + "</td></tr>").join("") +
+      (rows.length > 1 ? '<tr class="hl"><td>Total</td><td>' + P(rl, fmtN) + "</td><td>" + P(rd, fmtN) + "</td><td>" + P(rx, fmtN) + "</td><td>" + P((rx != null && rl) ? rx / rl : null, fmtPct) + "</td></tr>" : "") +
+      "</table>";
+  }
+  const u = String(j.qtyUnit || "").trim();
+  return h + '<table class="doc-vol"><tr><th></th><th>Figures' + (u ? " (" + esc(u) + ")" : "") + "</th></tr>" +
+    "<tr><td>Vsl/Bg Departure (Loadport)</td><td>" + P(tr.load, fmtN) + "</td></tr>" +
+    "<tr><td>Vsl/Bg Arrival (Disport)</td><td>" + P(tr.disp, fmtN) + "</td></tr>" +
+    '<tr class="hl"><td>In-transit Difference</td><td>' + P(tr.diff, fmtN) + "</td></tr>" +
+    '<tr class="hl"><td>% Difference</td><td>' + P(tr.pct, fmtPct) + "</td></tr></table>";
+}
 function docVolHTML(j){
   const v = computeVol(j);
   if(!(v.shore != null || v.arr != null || v.dpt != null || (j.vShore && String(j.vShore).trim()))) return "";
@@ -3396,6 +3696,7 @@ function docOneHTML(j){
     "</div></div>";
   const kt = j.incTimes !== false ? timeRows(activeTimes(j), j) : "";
   if(kt) h += '<div class="doc-sec"><h3>' + DOC_TITLES.times + '</h3><div class="doc-times">' + kt + "</div></div>";
+  if(j.incTransit) h += '<div class="doc-sec"><h3>' + DOC_TITLES.transit + "</h3>" + docTransitHTML(j) + "</div>";
   const vol = j.incVol ? docVolHTML(j) : "";
   if(vol) h += '<div class="doc-sec"><h3>' + DOC_TITLES.vol + "</h3>" + vol + "</div>";
   const etf = j.incEtf ? docEtfHTML(j) : "";
@@ -3426,6 +3727,7 @@ function docMultiHTML(j, sel){
     let body = "";
     const pt = j.incTimes !== false ? timeRows(activeTimes(j).filter(f => f.pcl), Object.assign({}, v, {customTimes: t.pCustomTimes || []})) : "";
     if(pt) body += '<div class="doc-sub">' + DOC_TITLES.times + '</div><div class="doc-times">' + pt + "</div>";
+    if(j.incTransit) body += '<div class="doc-sub">' + DOC_TITLES.transit + "</div>" + docTransitHTML(v);
     const vol = j.incVol ? docVolHTML(v) : "";
     if(vol) body += '<div class="doc-sub">' + DOC_TITLES.vol + "</div>" + vol;
     const etf = j.incEtf ? docEtfHTML(v) : "";
@@ -4213,6 +4515,7 @@ const HELP_USING = `
 <li><b>Review before anything changes:</b> a list shows each value next to what the job holds now. Empty fields are ticked; values that differ from what you typed are unticked &mdash; tick them to replace. Values that already match are left out.</li>
 <li><b>Other lines with a time</b> (key meeting, H2S check, sampling&hellip;) are listed at the bottom: pick a time box for any of them, or <b>Custom time</b>, or leave them on skip.</li>
 <li>On a multi-parcel job the values go to the parcel you are on (the shared vessel / tow times to the whole job).</li>
+<li><b>A report from the other port</b> (a LOAD report on a DISCH job, or the reverse) only offers its barge figures, for the In-transit difference &mdash; see section 5.</li>
 <li>The PDF is read on your device and never uploaded or stored. A scanned PDF (a picture of a page) has no text to read; paste the times instead. The PDF reader loads from the internet the first time you use it.</li>
 </ul>
 <h4>Parcels &mdash; more than one cargo</h4>
@@ -4257,7 +4560,17 @@ const HELP_USING = `
 <p>The section splits in two: <b>Vessel / tow &mdash; all parcels</b> (entered once) and the selected parcel&rsquo;s own times, each with its own <b>&#43; Custom time</b> button. The auto-date carries across both, and across parcels.</p>
 <h4>Navigation</h4>
 <p>In every section: <b>Enter moves down</b> to the field below, <b>Tab moves right</b>. The Operational Comments box is the exception — Enter makes a new line there.</p>
-<h3>5. Volume Comparison</h3>
+<h3>5. In-transit difference and Volume comparison</h3>
+<h4>In-transit difference</h4>
+<p>The card between Movement times and Volume comparison compares the barge figure leaving the loadport with the figure arriving at the disport. Each parcel has its own.</p>
+<ul>
+<li><b>Vsl/Bg departure (Loadport)</b> and <b>Vsl/Bg arrival (Disport)</b>. The side this job measures fills itself from Volume comparison: on a <b>DISCH</b> job the disport arrival is the Vsl/Bg arrival, on a <b>LOAD</b> job the loadport departure is the Vsl/Bg departure. It shows in grey italics; type a number to override it, clear the box to link again.</li>
+<li><b>In-transit Difference</b> = disport arrival &minus; loadport departure, so a loss in transit shows negative. <b>% Difference</b> is of the loadport departure.</li>
+<li><b>Include in update:</b> the switch at the top of the card (also a checkbox on the Preview page), off on a new job. Typing the first in-transit figure turns it on. Anything not in yet prints &ldquo;Pending&rdquo;.</li>
+<li><b>Per-barge figures:</b> &#43; Per-barge figures adds a row per barge (names from the Volume comparison barges, else Barge(s)). The linked side fills from the Volume comparison barge with the same name. The totals fill the two figures, which lock while the rows have numbers. <b>Per-barge in-transit</b> on the Preview page chooses whether the barge table prints.</li>
+<li><b>From the other port&rsquo;s report:</b> Import report with a LOAD report on a DISCH job offers its departure figures (total and per barge) as the loadport departure; a DISCH report on a LOAD job offers its arrival figures as the disport arrival. Nothing else from that report is offered.</li>
+</ul>
+<h4>Volume comparison</h4>
 <ul>
 <li>Enter Shore figure, Vsl/Bg arrival, Vsl/Bg departure. Numbers format to two decimals with commas when you leave the field.</li>
 <li><b>Vsl/Bg Figure</b> = the absolute difference between arrival and departure. It only calculates once BOTH boxes have a value (a typed 0.00 counts; an empty box does not).</li>
@@ -4289,7 +4602,7 @@ const HELP_USING = `
 </ul>
 <h3>9. Preview &amp; Send</h3>
 <ul>
-<li>Checkboxes at the top include or exclude Movement times, Volume comparison, Per-barge figures (when the job has them), ETF, and Load/discharge rate from the image; the Vsl/Boat &amp; Barge labels checkbox hides just those two label words (the vessel and barge names still print). With multiple email blocks, chips let you pick which email Open email uses &mdash; on a multi-parcel job the preview and image switch to that email&rsquo;s parcels.</li>
+<li>Checkboxes at the top include or exclude Movement times, In-transit difference, Per-barge in-transit (when the job has those rows), Volume comparison, Per-barge figures (when the job has them), ETF, and Load/discharge rate from the image; the Vsl/Boat &amp; Barge labels checkbox hides just those two label words (the vessel and barge names still print). With multiple email blocks, chips let you pick which email Open email uses &mdash; on a multi-parcel job the preview and image switch to that email&rsquo;s parcels.</li>
 <li><b>Create image</b> renders the update exactly as previewed and <b>copies it to your clipboard</b>, ready to paste into an email (Ctrl+V, or long-press &#8594; Paste). If the browser blocks the copy, the toast says so: press <b>Copy image</b>. The other options: <b>Share &#8594; Mail</b> (iPhone: image lands in the compose body), <b>Mail via Shortcut</b> (Apple: fully assembled email — see section 11), or <b>Save PNG</b>.</li>
 <li><b>Find thread</b> (under the email chips) copies that email&rsquo;s REF# for Outlook search, so you can Reply all to the latest email in the thread instead of starting a new one &mdash; see section 3.</li>
 <li><b>Open email</b> opens a message with To / CC / Subject (relay tag included) and the body text filled — AND auto-copies the image so it is one paste away (long-press &#8594; Paste on the phone, Ctrl/Cmd+V on desktop).</li>
