@@ -1,23 +1,26 @@
 # HANDOFF
 
-_Last updated: 14 Dec 2026 (end of second session, V.2.8.0 built)_
+_Last updated: 14 Dec 2026 (third session, V.2.9.0 pushed)_
 
 ## Where we left off
 
-**V.2.8.0 is built and tested locally, not pushed yet.** V.2.6.0 (multi-parcel jobs, wider
-timeline) stays live until this is pushed. V.2.8.0 includes everything from V.2.7.0.
+**V.2.9.0 is pushed.** It adds an **In-transit difference** section (loadport departure vs
+disport arrival, per parcel, with per-barge rows). After that, Paul asked for a v3.0 map of every
+job's boats on the Job Board. We researched it, and he tabled it (see Still to do).
 
 - **V.2.7.0:** Update History removed (Last Update Sent stays), Create image copies to the
   clipboard, auto-sizing Comments, quick phrases, a Units picker.
 - **V.2.8.0:** import from a BV report PDF or pasted text, per-barge open / close figures, Find
-  thread, automatic status, operation + cargo on timeline cards.
+  thread, automatic status, operation + cargo on timeline cards. Pushed 14 Dec.
+- **V.2.9.0:** In-transit difference. Pushed 14 Dec.
 
 - **History:**
   - `docs/sessions/2026-12-14-wide-timeline-and-parcels.md`: V.2.6.0.
   - `docs/sessions/2026-12-14-2-phrases-units-report-import.md`: V.2.7.0 and V.2.8.0.
+  - `docs/sessions/2026-12-14-3-in-transit-difference.md`: V.2.9.0.
   - Earlier versions were uploaded through the GitHub web page without notes.
 
-## What the app does (V.2.8.0)
+## What the app does (V.2.9.0)
 
 - **Job Board:** a row per job (boat, barges, Job#, every parcel's operation / cargo, port, first
   lines of comments), status chips, "sent X ago" staleness, search.
@@ -38,7 +41,21 @@ timeline) stays live until this is pushed. V.2.8.0 includes everything from V.2.
 - **Per-barge figures** (`bargeQty: [{name, open, close}]`, per parcel):
   - Rows start from Barge(s), and their totals fill and lock Vsl/Bg arrival / departure.
   - A Preview checkbox (`incBargeQty`) prints the table in the image.
-- **Editor:** Job information, **Parcels**, Email blocks, Movement times, Volume comparison,
+- **In-transit difference** (card between Movement times and Volume comparison, per parcel):
+  - Keys `itLoad` (Vsl/Bg departure, loadport), `itDisp` (Vsl/Bg arrival, disport) and
+    `itBarge: [{name, load, disp}]`.
+  - Difference = disport arrival − loadport departure (a loss is negative); % is of the
+    loadport departure.
+  - **Linked by operation:** on DISCH, a blank `itDisp` uses Vsl/Bg arrival; on LOAD, a blank
+    `itLoad` uses Vsl/Bg departure. Per-barge rows link to the Volume comparison barge of the
+    same name. A typed figure overrides; clearing it links again. Nothing derived is stored.
+  - Per-barge totals drive the two figures (read-only while rows have numbers).
+  - `incTransit` (switch in the card and on Preview) is unset on new jobs (= off); the first
+    typed figure turns it on. Blanks print "Pending". `incItBarge` prints the barge table.
+  - Import: a LOAD report on a DISCH job (or the reverse) offers only its departure (arrival)
+    figures as in-transit values, merged into barge rows by name.
+- **Editor:** Job information, **Parcels**, Email blocks, Movement times, In-transit difference,
+  Volume comparison,
   ETF (current / fixed quantity), Load / discharge rate, Operational Comments, live VesselFinder
   map.
 - **Last Update Sent:** stamped by Open email / Mail via Shortcut, editable by tapping the tag
@@ -67,7 +84,15 @@ timeline) stays live until this is pushed. V.2.8.0 includes everything from V.2.
 
 ## Still to do
 
-- [ ] **Push V.2.8.0** (waiting on Paul's OK).
+- [ ] **Tabled (v3.0): every job's boats on one Job Board map.** The full findings are in
+      `docs/sessions/2026-12-14-3-in-transit-difference.md`.
+  - No free embed (VesselFinder, MarineTraffic, MyShipTracking) shows a list of chosen boats.
+  - Our page can't read the position out of the VesselFinder frame.
+  - The Open Waters API works from the browser, but its free tier is non-commercial. Paul could
+    ask them (hello@openwaters.io) whether his internal job board qualifies.
+  - Buildable now: our own Leaflet map with each job pinned at its terminal.
+  - Paul doesn't want VesselFinder's fleet view or a paid API.
+- [ ] **Paul: try In-transit on a live job,** including a LOAD report imported into a DISCH job.
 - [ ] **Paul: try Import report on real jobs:**
   - drop a PDF on desktop and pick one on the phone
   - check that the PDF reader loads on the work network (cdnjs)
@@ -138,6 +163,11 @@ timeline) stays live until this is pushed. V.2.8.0 includes everything from V.2.
 - **Automatic status only moves forward** from 1.x / blank / 0.0 and never touches 2.0+. A 1.x
   status that comes after the operation (e.g. 1.4 Testing Underway) can still be moved when
   Completed is typed; change the status by hand if needed.
+- **In-transit links are computed, not stored** (`computeTransit`): a blank figure shows the
+  linked Volume comparison value as a grey italic placeholder. Storing the linked number would
+  freeze it when the Volume figure changes later. Older devices simply don't show the section.
+- **`incTransit` unset means off:** `migrate()` doesn't set it. `transitAutoOn` turns it on at
+  the first typed figure only while it is unset, so a job switched off by hand stays off.
 - **IndexedDB cleanup in tests:** `deleteDatabase` is blocked while the app page has the database
   open. Navigate to another page on the same origin first.
 - **Testing:** no Node or test suite here; test in the browser pane over `python -m http.server`.
@@ -146,5 +176,5 @@ timeline) stays live until this is pushed. V.2.8.0 includes everything from V.2.
 
 ## Next step
 
-Paul's OK to push V.2.8.0, then try Import report on a live job's report and send back any event
-that lands in the wrong box.
+Paul tries Import report and the In-transit difference on live jobs and sends back anything that
+lands in the wrong place. The Job Board map waits until he picks it up again.
