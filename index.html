@@ -227,7 +227,7 @@ body.dark{scrollbar-color:#2A3450 #0F1830;}
 #fleetWrap.closed #fleetBody{display:none;}
 #fleetWrap.closed .chev{transform:rotate(-90deg);}
 #fleetMap{height:440px; position:relative; z-index:0; isolation:isolate; background:#DCE6F2; font-family:'Inter',system-ui,sans-serif;}
-@media(max-width:560px){ #fleetMap{height:330px;} .flbl{padding:1px 6px;} .flbl b{font-size:10px; line-height:12px;} .flbl i{font-size:9.5px; line-height:12px;} }
+@media(max-width:560px){ #fleetMap{height:min(480px, max(330px, 60vh));} }
 #fleetMap.placing, #fleetMap.placing .leaflet-grab, #fleetMap.placing .leaflet-interactive{cursor:crosshair;}
 .fleetload{position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:1000; display:none; background:rgba(16,30,66,.88); color:#fff; font-size:12px; padding:4px 11px; border-radius:12px; pointer-events:none; white-space:nowrap;}
 .fleetmsg{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--label); font-size:13.5px; text-align:center; padding:20px;}
@@ -259,8 +259,10 @@ body.dark{scrollbar-color:#2A3450 #0F1830;}
 .flbl{position:absolute; top:0; transform:translateY(-50%); white-space:nowrap; background:#fff; border:2px solid var(--c); border-radius:8px; padding:2px 8px; font-family:'Inter',system-ui,sans-serif; color:#17203A; box-shadow:0 1px 4px rgba(0,0,0,.25); cursor:pointer;}
 .flbl b{display:block; font-weight:700; font-size:11px; line-height:13px;}
 .flbl i{display:block; font-style:normal; font-weight:500; font-size:10.5px; line-height:13px; color:#4A5878;}
+/* phone label size: must come after the rules above, and match fleetTextW and the stack spacing */
+@media(max-width:560px){ .flbl{padding:1px 6px;} .flbl b{font-size:10px; line-height:12px;} .flbl i{font-size:9.5px; line-height:12px;} }
 .flbl.r{left:18px;}
-.flbl.l{right:18px;}
+.flbl.l{right:18px; text-align:right;}
 .fpop{font:13px/1.45 'Inter',system-ui,sans-serif; color:#17203A; min-width:210px;}
 .fpop .ft{font-weight:700; font-size:14px;}
 .fpop .fs{color:#5A6A8C; font-size:12px;}
@@ -778,7 +780,7 @@ body.dark .fld input[readonly]{background:#16203A;}
 
 <script>
 "use strict";
-const APP_VERSION = "V.3.0.0";
+const APP_VERSION = "V.3.0.1";
 /* Update image render scale. Layout is 720px wide, so final PNG width = 720 * IMG_SCALE.
    1 => 720px (current, smallest readable). 1.25 => 900px. 1.5 => 1080px. 2 => 1440px (original, very large). */
 const IMG_SCALE = 1;
@@ -1852,7 +1854,16 @@ function fleetMakeMap(){
     fleet.map.setView([29.55, -94.95], 9);
     fleet.layer = L.layerGroup().addTo(fleet.map);
     fleet.map.on("click", fleetMapClick);
-    fleet.map.on("zoomend", ()=>{ if(fleet.lastItems) fleetDraw(fleet.lastItems); });
+    fleet.map.on("popupopen", ()=>{ fleet.popOpen = true; });
+    fleet.map.on("popupclose", ()=>{
+      fleet.popOpen = false;
+      if(fleet.relayout){ fleet.relayout = false; if(fleet.lastItems) fleetDraw(fleet.lastItems); }
+    });
+    fleet.map.on("moveend", ()=>{
+      if(!fleet.lastItems) return;
+      if(fleet.popOpen){ fleet.relayout = true; return; }   /* keep the tapped dot under its popup */
+      fleetDraw(fleet.lastItems);
+    });
     fleetSetBase(fleetSavedBase(), true);
     fleet.making = null;
     fleet.needFit = true;
@@ -1927,33 +1938,26 @@ function fleetFit(items){
   const pts = items.map(it => [it.spot.lat, it.spot.lon]);
   if(!pts.length) return;
   const w = document.getElementById("fleetMap").offsetWidth || 600;
-  /* labels hang off to the right of the pins: keep room for them */
+  /* labels go left or right of their terminal: keep room on both sides */
   const lw = Math.max(0, ...items.map(it => it._w || fleetTextW(fleetLabel(it.j))));
-  const right = Math.round(Math.min(lw + 60, w * (w < 560 ? 0.55 : 0.6)));
+  const padX = Math.round(Math.min(lw + 50, w * (w < 560 ? 0.22 : 0.3)));
   const b = L.latLngBounds(pts);
   if(pts.length === 1 || b.getNorthEast().equals(b.getSouthWest())){
     fleet.map.setView(pts[0], 12, {animate:false});
-    fleet.map.panBy([Math.round(right / 2) - 20, 0], {animate:false});
   } else {
-    fleet.map.fitBounds(b, {paddingTopLeft:[50, 50], paddingBottomRight:[right, 50], maxZoom:12, animate:false});
+    fleet.map.fitBounds(b, {paddingTopLeft:[padX, 40], paddingBottomRight:[padX, 40], maxZoom:12, animate:false});
   }
-  /* the fit only knows the terminals: lay the labels out at this zoom, then slide the map so the
-     stacks of labels sit inside the frame too (left and top first if they can't all fit) */
+  /* too many labels for this zoom? score the layout here and one or two zooms out, keep the best */
+  const map = fleet.map, c0 = map.getCenter(), z0 = map.getZoom();
+  let best = {z: z0, cost: fleetDraw(items)};
+  for(let dz = 1; dz <= 2 && best.cost > 0 && z0 - dz >= 3; dz++){
+    map.setView(c0, z0 - dz, {animate:false});
+    const cost = fleetDraw(items) + dz * 120;
+    if(cost < best.cost) best = {z: z0 - dz, cost};
+  }
+  if(map.getZoom() !== best.z) map.setView(c0, best.z, {animate:false});
   fleetDraw(items);
-  const bx = fleet.boxes || [];
-  if(!bx.length) return;
-  const map = fleet.map, sz = map.getSize(), pad = 8;
-  let l = Infinity, t = Infinity, r = -Infinity, bt = -Infinity;
-  bx.forEach(x => {
-    const a = map.layerPointToContainerPoint(L.point(x.l, x.t)), z = map.layerPointToContainerPoint(L.point(x.r, x.b));
-    l = Math.min(l, a.x); t = Math.min(t, a.y); r = Math.max(r, z.x); bt = Math.max(bt, z.y);
-  });
-  let dx = 0, dy = 0;
-  if(l < pad) dx = l - pad; else if(r > sz.x - pad) dx = Math.min(r - (sz.x - pad), l - pad);
-  if(t < pad) dy = t - pad; else if(bt > sz.y - pad) dy = Math.min(bt - (sz.y - pad), t - pad);
-  if(dx || dy) map.panBy([Math.round(dx), Math.round(dy)], {animate:false});
 }
-/* label width in screen pixels, for the layout (matches .flbl: border 2 + padding 8, or 6 on phones) */
 function fleetTextW(lb){
   const c = fleetTextW.c || (fleetTextW.c = document.createElement("canvas").getContext("2d"));
   const phone = fleetIsPhone();
@@ -1962,83 +1966,112 @@ function fleetTextW(lb){
   if(lb.l2){ c.font = "500 " + (phone ? 9.5 : 10.5) + "px Inter, system-ui, sans-serif"; w = Math.max(w, c.measureText(lb.l2).width); }
   return Math.ceil(w) + (phone ? 16 : 20);
 }
-/* Layout, redone at every zoom. Each terminal starts as its own group; a lone boat sits on its
-   terminal with the label to the right. Groups whose drawn boxes (dots + labels) would overlap are
-   merged until nothing overlaps; a merged group's boats stack in one column to the right, each
-   with a leader line back to its own terminal (a dark dot). Zooming in pulls them apart again. */
+/* Layout, redone after every zoom or pan. Each boat's label goes in the nearest free slot beside
+   its own terminal: right or left (alternating), fanning out above and below, with a short line back
+   to the terminal. A lone boat sits right on its terminal when there is room. Slots that would run
+   off the visible map are avoided; if nothing fits, the slot with the least overflow is used.
+   Terminals take turns, so none hogs the slots near another. */
 function fleetDraw(items){
-  if(!fleet.layer || !fleet.map) return;
+  if(!fleet.layer || !fleet.map) return 0;
   fleet.layer.clearLayers();
   fleet.lastItems = items;
-  fleet.boxes = [];
+  if(!items.length) return 0;
   const map = fleet.map;
-  const S = fleetIsPhone() ? 34 : 38, DX = 34, HS = Math.ceil(S / 2);
+  const S = fleetIsPhone() ? 34 : 38, LH = S - 4, DX = 30, GAP = 4;
+  let total = 0;
   const spots = new Map();
   items.forEach(it => {
     const key = it.spot.lat.toFixed(5) + "," + it.spot.lon.toFixed(5);
     if(!spots.has(key)) spots.set(key, {ll: L.latLng(it.spot.lat, it.spot.lon), list: []});
     spots.get(key).list.push(it);
   });
+  const stNum = it => { const v = parseFloat(it.j.status); return isNaN(v) ? 99 : v; };
   const sp = [...spots.values()];
+  let maxW = 0;
   sp.forEach(t => {
     t.pt = map.latLngToLayerPoint(t.ll);
-    t.list.forEach(it => { it._lbl = fleetLabel(it.j); it._w = fleetTextW(it._lbl); });
+    t.list.forEach(it => { it._lbl = fleetLabel(it.j); it._w = fleetTextW(it._lbl); maxW = Math.max(maxW, it._w); });
+    t.list.sort((x, y) => (stNum(x) - stNum(y)) || String(x.j.vessel || "").localeCompare(String(y.j.vessel || "")));
   });
-  const stNum = it => { const v = parseFloat(it.j.status); return isNaN(v) ? 99 : v; };
-  const lay = c => {
-    const jobs = [];
-    c.spots.forEach(t => t.list.forEach(it => jobs.push({it, t})));
-    jobs.sort((x, y) => (x.t.pt.y - y.t.pt.y) || (x.t.pt.x - y.t.pt.x) || (stNum(x.it) - stNum(y.it)) ||
-      String(x.it.j.vessel || "").localeCompare(String(y.it.j.vessel || "")));
-    const n = jobs.length;
-    const xs = c.spots.map(t => t.pt.x), ys = c.spots.map(t => t.pt.y);
-    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-    c.many = n > 1;
-    const colX = c.many ? Math.max(...xs) + DX : jobs[0].t.pt.x;
-    jobs.forEach((jb, i) => { jb.x = colX; jb.y = c.many ? Math.round(cy + (i - (n - 1) / 2) * S) : jb.t.pt.y; });
-    c.jobs = jobs;
-    const lw = Math.max(...jobs.map(jb => jb.it._w));
-    c.box = {l: Math.min(...xs) - 14, r: colX + 18 + lw, t: Math.min(Math.min(...ys), jobs[0].y) - HS, b: Math.max(Math.max(...ys), jobs[n - 1].y) + HS};
-  };
-  const cl = sp.map(t => ({spots: [t]}));
-  cl.forEach(lay);
-  for(let merged = true; merged; ){
-    merged = false;
-    for(let i = 0; i < cl.length && !merged; i++){
-      for(let k = i + 1; k < cl.length; k++){
-        const A = cl[i].box, B = cl[k].box;
-        if(A.l < B.r && B.l < A.r && A.t < B.b && B.t < A.b){
-          cl[i].spots = cl[i].spots.concat(cl[k].spots);
-          cl.splice(k, 1);
-          lay(cl[i]);
-          merged = true;
-          break;
+  const size = map.getSize();
+  const v0 = map.containerPointToLayerPoint(L.point(0, 0)), vp = 6;
+  const view = {l: v0.x + vp, t: v0.y + vp, r: v0.x + size.x - vp, b: v0.y + size.y - vp};
+  const hasView = size.x > 0 && size.y > 0;
+  const inView = p => hasView && p.x >= view.l && p.x <= view.r && p.y >= view.t && p.y <= view.b;
+  const hubs = sp.map(t => ({l: t.pt.x - 7, r: t.pt.x + 7, t: t.pt.y - 7, b: t.pt.y + 7, own: t}));
+  const placed = [];
+  const over = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  const boxAt = (x, y, side, w) => side === "r"
+    ? {l: x - 10, r: x + 18 + w + GAP, t: y - LH / 2, b: y + LH / 2}
+    : {l: x - 18 - w - GAP, r: x + 10, t: y - LH / 2, b: y + LH / 2};
+  const rows = 3 * (Math.ceil((hasView ? size.y : 600) / S) + 2);   /* far rows are only tried when nearer ones are taken */
+  /* placed in rounds (every terminal's first boat, then every terminal's second, ...) so each
+     terminal gets the slots nearest to it; crowded terminals go first within a round */
+  const order = sp.slice().sort((a, b) => (b.list.length - a.list.length) || (a.pt.y - b.pt.y) || (a.pt.x - b.pt.x));
+  const queue = [];
+  for(let rank = 0; queue.length < items.length; rank++){
+    order.forEach(t => { if(t.list[rank]) queue.push({t, it: t.list[rank]}); });
+  }
+  const out = [];
+  queue.forEach(({t, it}) => {
+    const fenced = inView(t.pt);
+    const lone = t.list.length === 1;
+    {
+      let best = null;
+      const consider = (x, y, side, cost) => {
+        if(best && cost >= best.cost) return;
+        const b = boxAt(x, y, side, it._w);
+        if(fenced){
+          const ov = Math.max(0, view.l - b.l) + Math.max(0, b.r - view.r) + Math.max(0, view.t - b.t) + Math.max(0, b.b - view.b);
+          if(ov > 0) cost += 1000 + ov * 20;
+          if(best && cost >= best.cost) return;
+        }
+        if(placed.some(p => over(b, p)) || hubs.some(h => h.own !== t && over(b, h))) return;
+        best = {x, y, side, cost, b};
+      };
+      if(lone){ consider(t.pt.x, t.pt.y, "r", 0); consider(t.pt.x, t.pt.y, "l", 8); }
+      for(let k = 0; k <= rows; k++){
+        if(best && best.cost < k * S) break;
+        for(const sgn of (k ? [-1, 1] : [1])){
+          const dy = sgn * k * S;
+          ["r", "l"].forEach(side => {
+            const dir = side === "r" ? 1 : -1;
+            const base = Math.abs(dy) + (side === "l" ? 8 : 0) + (lone ? 20 : 0);
+            consider(t.pt.x + dir * DX, t.pt.y + dy, side, base);
+            /* a second column further out, only when the first is full */
+            consider(t.pt.x + dir * (DX + maxW + 40), t.pt.y + dy, side, base + 450);
+          });
         }
       }
+      if(!best) best = {x: t.pt.x + DX, y: t.pt.y, side: "r", cost: 5000, b: boxAt(t.pt.x + DX, t.pt.y, "r", it._w)};
+      total += best.cost;
+      placed.push(best.b);
+      out.push({it, t, x: best.x, y: best.y, side: best.side});
     }
-  }
-  fleet.boxes = cl.map(c => c.box);
-  cl.forEach(c => {
-    if(c.many) c.spots.forEach(t => {
-      L.marker(t.ll, {icon: L.divIcon({className:"fleet-ic", html:'<div class="fhub"></div>', iconSize:[0,0]}),
-        interactive:false, keyboard:false, zIndexOffset:-200}).addTo(fleet.layer);
-    });
-    c.jobs.forEach(jb => {
-      const it = jb.it;
-      const pinLL = c.many ? map.layerPointToLatLng(L.point(jb.x, jb.y)) : jb.t.ll;
-      const code = String(it.j.status || "").split(" ")[0];
-      const sc = STATUS_COLORS[code] || {bg:"#ECEFF4", fg:"#5A6470"};   /* the same colours as the status chips */
-      const shape = it.ph.kind === "arr" ? "arr" : (it.ph.kind === "wait" ? "wait" : "along");
-      const line = c.many ? '<svg class="fline" width="1" height="1"><line x1="0" y1="0" x2="' + (jb.t.pt.x - jb.x) + '" y2="' + (jb.t.pt.y - jb.y) + '"/></svg>' : "";
-      const html = line + '<div class="fpin' + (it.faded ? " faded" : "") + '" style="--c:' + sc.bg + '; --cf:' + sc.fg + '; --cr:' + (/^#fff(fff)?$/i.test(sc.fg) ? sc.bg : sc.fg) + ';">' +
-        '<div class="fdot ' + shape + '"></div><div class="flbl r"><b>' + esc(it._lbl.l1) + "</b>" +
-        (it._lbl.l2 ? "<i>" + esc(it._lbl.l2) + "</i>" : "") + "</div></div>";
-      const m = L.marker(pinLL, {icon: L.divIcon({className:"fleet-ic", html, iconSize:[0,0]}), keyboard:false, riseOnHover:true,
-        zIndexOffset: it.faded ? -100 : 0});
-      m.on("click", ()=> fleetPopup(it, pinLL));
-      m.addTo(fleet.layer);
-    });
   });
+  /* a terminal dot wherever a boat isn't sitting right on its terminal */
+  const hubbed = new Set(out.filter(o => o.x !== o.t.pt.x || o.y !== o.t.pt.y).map(o => o.t));
+  hubbed.forEach(t => {
+    L.marker(t.ll, {icon: L.divIcon({className:"fleet-ic", html:'<div class="fhub"></div>', iconSize:[0,0]}),
+      interactive:false, keyboard:false, zIndexOffset:-200}).addTo(fleet.layer);
+  });
+  out.forEach(o => {
+    const it = o.it;
+    const onSpot = o.x === o.t.pt.x && o.y === o.t.pt.y;
+    const pinLL = onSpot ? o.t.ll : map.layerPointToLatLng(L.point(o.x, o.y));
+    const code = String(it.j.status || "").split(" ")[0];
+    const sc = STATUS_COLORS[code] || {bg:"#ECEFF4", fg:"#5A6470"};   /* the same colours as the status chips */
+    const shape = it.ph.kind === "arr" ? "arr" : (it.ph.kind === "wait" ? "wait" : "along");
+    const line = onSpot ? "" : '<svg class="fline" width="1" height="1"><line x1="0" y1="0" x2="' + (o.t.pt.x - o.x) + '" y2="' + (o.t.pt.y - o.y) + '"/></svg>';
+    const html = line + '<div class="fpin' + (it.faded ? " faded" : "") + '" style="--c:' + sc.bg + '; --cf:' + sc.fg + '; --cr:' + (/^#fff(fff)?$/i.test(sc.fg) ? sc.bg : sc.fg) + ';">' +
+      '<div class="fdot ' + shape + '"></div><div class="flbl ' + o.side + '"><b>' + esc(it._lbl.l1) + "</b>" +
+      (it._lbl.l2 ? "<i>" + esc(it._lbl.l2) + "</i>" : "") + "</div></div>";
+    const m = L.marker(pinLL, {icon: L.divIcon({className:"fleet-ic", html, iconSize:[0,0]}), keyboard:false, riseOnHover:true,
+      zIndexOffset: it.faded ? -100 : 0});
+    m.on("click", ()=> fleetPopup(it, pinLL));
+    m.addTo(fleet.layer);
+  });
+  return total;
 }
 function fleetPopup(it, ll){
   if(fleet.placing) return;
@@ -2162,7 +2195,7 @@ function fleetOnShow(){ fleet.needFit = true; renderFleet(); }
 /* keep "NOR 5h ago" / "ETA (in 3h)" current while the board stays open */
 setInterval(()=>{
   const v = document.getElementById("view-jobs");
-  if(fleet.map && v && v.classList.contains("active") && fleetOpen() && !fleet.placing) renderFleet();
+  if(fleet.map && v && v.classList.contains("active") && fleetOpen() && !fleet.placing && !fleet.popOpen) renderFleet();
 }, 60000);
 
 /* ================= view switching ================= */
@@ -5076,7 +5109,7 @@ const HELP_USING = `
 <li><b>Search:</b> type any part of a job#, boat, barge, cargo, or port.</li>
 <li><b>Last update tracking:</b> pressing Open email (or Mail via Shortcut) stamps the job; the Job Information title shows "Last Update Sent" — tap it to edit or set the stamp manually, e.g. when an update went out through regular Outlook instead of the tool (with a pulsing &#9888; OVERDUE prefix past 16 hours) and each board row shows how long ago — green when fresh, amber past 12 hours, red and pulsing past 16. Overdue jobs also get a pulsing red dot on their timeline card. The clock stops once a job reaches 2.0 Completed or later.</li>
 <li><b>Schedule timeline:</b> under the search box — every job with an ETA appears as a status-colored card placed on a horizontal time grid (dates across the top, midnight/noon marks below) at its ETA; each card shows the boat and barges, then operation and cargo, Job# and ETA, is sized to fit its own text, and jobs stack down the board. Ten jobs show at once; beyond that the board scrolls vertically. The red line is now. Weekends are shaded; the Today button in its header jumps the view back to today. Tap a card to open the job. On the phone the timeline sits behind the Timeline button.</li>
-<li><b>Boat map:</b> the card at the top of the Job Board puts every job's boat on one map &mdash; a USGS road map (<b>Street</b>, the default). <b>Satellite</b> switches to USGS aerial photos (handy for setting a terminal's spot right on its dock) and <b>Chart</b> to NOAA's nautical chart; the choice is remembered on each device. There is no tracking service behind it: each boat sits at its <b>terminal's spot</b> and its look comes from the status and the times you log &mdash; <b>dashed ring</b> = arriving (shows the ETA and how long until it), <b>hollow</b> = waiting (after N.O.R.T or Arrived, e.g. "NOR 5h ago"), <b>solid</b> = alongside (Docked, Hose on, Commenced, or status 0.0 Working, with the latest time logged), <b>faded</b> = departed, shown for 12 hours after Released. Each dot has the job's status color, the same as its status chip. Its label shows the boat and barges, then the cargo and terminal; several jobs at one terminal stack beside it, each with a line back to the terminal.
+<li><b>Boat map:</b> the card at the top of the Job Board puts every job's boat on one map &mdash; a USGS road map (<b>Street</b>, the default). <b>Satellite</b> switches to USGS aerial photos (handy for setting a terminal's spot right on its dock) and <b>Chart</b> to NOAA's nautical chart; the choice is remembered on each device. There is no tracking service behind it: each boat sits at its <b>terminal's spot</b> and its look comes from the status and the times you log &mdash; <b>dashed ring</b> = arriving (shows the ETA and how long until it), <b>hollow</b> = waiting (after N.O.R.T or Arrived, e.g. "NOR 5h ago"), <b>solid</b> = alongside (Docked, Hose on, Commenced, or status 0.0 Working, with the latest time logged), <b>faded</b> = departed, shown for 12 hours after Released. Each dot has the job's status color, the same as its status chip. Its label shows the boat and barges, then the cargo and terminal; labels spread out to the right and left of their terminal (with a short line back to it) so they all fit on the map, and re-arrange after you zoom or move the map.
 <ul>
 <li><b>Placing a terminal:</b> ports without a spot are listed under the map (<b>Not on map</b>). Press <b>Place</b>, zoom in (Satellite helps), and tap the map where the terminal is &mdash; every job with that Port uses the spot from then on, on all your devices. To correct one, tap a pin, <b>Move spot</b>, and tap the new place.</li>
 <li><b>Tap a dot</b> for the job's status, ETA and latest times, <b>Open job</b>, and <b>Live map</b> &mdash; the boat's real position from its VesselFinder link.</li>
