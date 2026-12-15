@@ -1,13 +1,16 @@
 # HANDOFF
 
-_Last updated: 14 Dec 2026 (fourth session, V.3.0.0 pushed)_
+_Last updated: 14 Dec 2026 (fifth session, V.3.0.1 pushed)_
 
 ## Where we left off
 
-**V.3.0.0 is pushed.** It adds a **Boat map** card at the top of the Job Board: every job's boat
-drawn at its terminal, with the dot's shape set by the times logged and its colour by the status.
-It is free (USGS and NOAA maps, no tracking service). Paul still needs to place each terminal once
-and try it on real jobs.
+**V.3.0.1 is pushed.** V.3.0.0 added a **Boat map** card at the top of the Job Board: every
+job's boat drawn at its terminal, with the dot's shape set by the times logged and its colour by
+the status. It is free (USGS and NOAA maps, no tracking service).
+
+On Paul's real board (14 placed boats), the V.3.0.0 labels merged into one tall column. In V.3.0.1
+the labels spread right and left of their terminal and stay on the visible map. Paul still needs
+to check V.3.0.1 on his real board (desktop and phone).
 
 - **V.2.7.0:** Update History removed (Last Update Sent stays), Create image copies to the
   clipboard, auto-sizing Comments, quick phrases, a Units picker.
@@ -15,6 +18,7 @@ and try it on real jobs.
   thread, automatic status, operation + cargo on timeline cards. Pushed 14 Dec.
 - **V.2.9.0:** In-transit difference. Pushed 14 Dec.
 - **V.3.0.0:** Boat map on the Job Board. Pushed 14 Dec.
+- **V.3.0.1:** Boat map labels spread both sides and fit the map; phone label size fix. Pushed 14 Dec.
 
 - **History:**
   - `docs/sessions/2026-12-14-wide-timeline-and-parcels.md`: V.2.6.0.
@@ -22,9 +26,10 @@ and try it on real jobs.
   - `docs/sessions/2026-12-14-3-in-transit-difference.md`: V.2.9.0, plus the map research
     (what live-position services do and don't allow).
   - `docs/sessions/2026-12-14-4-boat-map.md`: V.3.0.0.
+  - `docs/sessions/2026-12-14-5-map-labels.md`: V.3.0.1 (label layout).
   - Earlier versions were uploaded through the GitHub web page without notes.
 
-## What the app does (V.3.0.0)
+## What the app does (V.3.0.1)
 
 - **Job Board:** a row per job (boat, barges, Job#, every parcel's operation / cargo, port, first
   lines of comments), status chips, "sent X ago" staleness, search.
@@ -45,8 +50,9 @@ and try it on real jobs.
     Move spot.
   - **Which jobs:** active only; Show completed adds 2.0+ faded. The map follows the search box.
   - **Phone:** starts folded; Leaflet loads only when opened.
-  - **Several jobs at nearby terminals** stack in one column with leader lines, re-laid out at
-    every zoom.
+  - **Labels:** each takes the nearest free slot beside its own terminal, right or left, with a
+    short line back. They stay inside the visible map and are re-laid out after every zoom or pan
+    (not while a popup is open). Fit all zooms out a step or two if the labels need room.
 - **Automatic status:**
   - Commenced or Hose on moves a 1.x or blank status to 0.0 Working.
   - Completed or Hose off moves 1.x or 0.0 to 2.0 Completed, and only once every parcel is done.
@@ -111,8 +117,10 @@ and try it on real jobs.
       sync to every device.
 - [ ] **Paul: open the Boat map on the work network** to check that Leaflet (cdnjs), USGS and NOAA
       load. NOAA's chart can take up to ~40 s when its server is cold.
-- [ ] **Paul: run the Boat map on real jobs** for a few days and send tweaks (phase rules, label,
-      what shows when).
+- [ ] **Paul: check V.3.0.1's label spread on his real board,** desktop and phone. Then run it for
+      a few days and send tweaks (phase rules, label, what shows when).
+- [ ] **Maybe: shorter labels on phones.** With many boats (e.g. 14 with Show completed), a few
+      labels spill past a phone's edge. Options: one-line labels (boat + barges) on phones.
 - [ ] **Later, optional: live dots.** The Open Waters API could add live positions if they confirm
       an internal tool can use the free tier (hello@openwaters.io); otherwise it is $49/mo. The
       research is in `docs/sessions/2026-12-14-3-in-transit-difference.md`.
@@ -203,9 +211,18 @@ and try it on real jobs.
   - **Spots live on ports:** older devices keep the extra `lat` / `lon` because they save whole
     port objects. The map never writes jobs.
   - **Leaflet `loading` fires during `addTo`:** set `fleet.base` first, or the badge never shows.
-  - **Layout:** `fleetTextW` measures labels on a canvas, so it must match the `.flbl` CSS.
-    Stack spacing `S` (38 / 34 px) must exceed the label height (33 px). `fleetFit` nudges the map
-    using `fleet.boxes` so label stacks stay inside.
+  - **Label layout (`fleetDraw`):**
+    - It is slot placement with a cost per slot: rows away, the left side, leaving the terminal,
+      running off the map (1000 + 20/px), or a second column (+450).
+    - Terminals take turns in rounds; slots never overlap another label or terminal dot.
+    - It returns the total cost, and `fleetFit` uses that to pick the zoom (fit, −1, −2; +120 per
+      step out).
+    - It is redone on `moveend`, except while a popup is open (`fleet.popOpen` /
+      `fleet.relayout`).
+  - **Label sizes:** `fleetTextW` measures labels on a canvas, so it must match the `.flbl` CSS.
+    Row spacing `S` (38 / 34 px) must exceed the label height (33 / 29 px).
+    - The phone `.flbl` rules must come **after** the base `.flbl` rules. In V.3.0.0 they came
+      first, so phones drew desktop-size labels into phone-size slots.
   - **Colours:** dots use `STATUS_COLORS` (chips), not the vivid `DOT_COLORS` (job list sidebar).
     The arriving ring uses the chip colour when the chip text is white.
   - **Leaflet's z-indexes** are contained by `#fleetMap{isolation:isolate; z-index:0}`, so they
@@ -220,6 +237,6 @@ and try it on real jobs.
 
 ## Next step
 
-Paul updates his devices to V.3.0.0, places his terminals on the Boat map, and runs it on live
-jobs. He also still needs to try Import report and the In-transit difference on live jobs. Then
+Paul updates his devices to V.3.0.1 (hard refresh), checks the Boat map label spread on his real
+board, places any remaining terminals, and runs it on live jobs. He also still needs to try Import report and the In-transit difference on live jobs. Then
 he sends back anything that looks wrong.
