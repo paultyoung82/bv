@@ -1,29 +1,52 @@
 # HANDOFF
 
-_Last updated: 14 Dec 2026 (third session, V.2.9.0 pushed)_
+_Last updated: 14 Dec 2026 (fourth session, V.3.0.0 pushed)_
 
 ## Where we left off
 
-**V.2.9.0 is pushed.** It adds an **In-transit difference** section (loadport departure vs
-disport arrival, per parcel, with per-barge rows). After that, Paul asked for a v3.0 map of every
-job's boats on the Job Board. We researched it, and he tabled it (see Still to do).
+**V.3.0.0 is pushed.** It adds a **Boat map** card at the top of the Job Board: every job's boat
+drawn at its terminal, with the dot's shape set by the times logged and its colour by the status.
+It is free (USGS and NOAA maps, no tracking service). Paul still needs to place each terminal once
+and try it on real jobs.
 
 - **V.2.7.0:** Update History removed (Last Update Sent stays), Create image copies to the
   clipboard, auto-sizing Comments, quick phrases, a Units picker.
 - **V.2.8.0:** import from a BV report PDF or pasted text, per-barge open / close figures, Find
   thread, automatic status, operation + cargo on timeline cards. Pushed 14 Dec.
 - **V.2.9.0:** In-transit difference. Pushed 14 Dec.
+- **V.3.0.0:** Boat map on the Job Board. Pushed 14 Dec.
 
 - **History:**
   - `docs/sessions/2026-12-14-wide-timeline-and-parcels.md`: V.2.6.0.
   - `docs/sessions/2026-12-14-2-phrases-units-report-import.md`: V.2.7.0 and V.2.8.0.
-  - `docs/sessions/2026-12-14-3-in-transit-difference.md`: V.2.9.0.
+  - `docs/sessions/2026-12-14-3-in-transit-difference.md`: V.2.9.0, plus the map research
+    (what live-position services do and don't allow).
+  - `docs/sessions/2026-12-14-4-boat-map.md`: V.3.0.0.
   - Earlier versions were uploaded through the GitHub web page without notes.
 
-## What the app does (V.2.9.0)
+## What the app does (V.3.0.0)
 
 - **Job Board:** a row per job (boat, barges, Job#, every parcel's operation / cargo, port, first
   lines of comments), status chips, "sent X ago" staleness, search.
+- **Boat map** (card above the timeline; `renderFleet`, called from `renderJobs`):
+  - **Background:** Street (USGS road map, the default), Satellite (USGS aerial photos) or Chart
+    (NOAA nautical chart). Leaflet 1.9.4 is lazy-loaded from cdnjs. The choice is saved per device
+    (`bv_fleet_base`).
+  - **Position:** each job sits at its port's spot (`port.lat` / `port.lon`, set with Place / Move
+    spot). Ports without one are listed under the map.
+  - **Shape** comes from the logged times (job + parcels):
+    - dashed ring = arriving (ETA)
+    - hollow = waiting (N.O.R.T, Arrived, …)
+    - solid = alongside (Docked, Hose on, …, or 0.0)
+    - faded = departed (12 h after Released, then hidden)
+  - **Colour** = the status chip colour (`STATUS_COLORS`).
+  - **Label:** boat (barges), then cargo · terminal.
+  - **Popup:** status, ETA, latest times, Open job, Live map (the boat's VesselFinder map) and
+    Move spot.
+  - **Which jobs:** active only; Show completed adds 2.0+ faded. The map follows the search box.
+  - **Phone:** starts folded; Leaflet loads only when opened.
+  - **Several jobs at nearby terminals** stack in one column with leader lines, re-laid out at
+    every zoom.
 - **Automatic status:**
   - Commenced or Hose on moves a 1.x or blank status to 0.0 Working.
   - Completed or Hose off moves 1.x or 0.0 to 2.0 Completed, and only once every parcel is done.
@@ -84,14 +107,15 @@ job's boats on the Job Board. We researched it, and he tabled it (see Still to d
 
 ## Still to do
 
-- [ ] **Tabled (v3.0): every job's boats on one Job Board map.** The full findings are in
-      `docs/sessions/2026-12-14-3-in-transit-difference.md`.
-  - No free embed (VesselFinder, MarineTraffic, MyShipTracking) shows a list of chosen boats.
-  - Our page can't read the position out of the VesselFinder frame.
-  - The Open Waters API works from the browser, but its free tier is non-commercial. Paul could
-    ask them (hello@openwaters.io) whether his internal job board qualifies.
-  - Buildable now: our own Leaflet map with each job pinned at its terminal.
-  - Paul doesn't want VesselFinder's fleet view or a paid API.
+- [ ] **Paul: place each terminal on the Boat map** (Place under the map; Satellite helps). Spots
+      sync to every device.
+- [ ] **Paul: open the Boat map on the work network** to check that Leaflet (cdnjs), USGS and NOAA
+      load. NOAA's chart can take up to ~40 s when its server is cold.
+- [ ] **Paul: run the Boat map on real jobs** for a few days and send tweaks (phase rules, label,
+      what shows when).
+- [ ] **Later, optional: live dots.** The Open Waters API could add live positions if they confirm
+      an internal tool can use the free tier (hello@openwaters.io); otherwise it is $49/mo. The
+      research is in `docs/sessions/2026-12-14-3-in-transit-difference.md`.
 - [ ] **Paul: try In-transit on a live job,** including a LOAD report imported into a DISCH job.
 - [ ] **Paul: try Import report on real jobs:**
   - drop a PDF on desktop and pick one on the phone
@@ -168,6 +192,26 @@ job's boats on the Job Board. We researched it, and he tabled it (see Still to d
   freeze it when the Volume figure changes later. Older devices simply don't show the section.
 - **`incTransit` unset means off:** `migrate()` doesn't set it. `transitAutoOn` turns it on at
   the first typed figure only while it is unset, so a job switched off by hand stays off.
+- **Boat map:**
+  - **Live positions are not possible for free.** VesselFinder / MarineTraffic / MyShipTracking
+    embeds take one boat, and their private endpoints are off limits. A page can't read inside
+    their frames. So the map is derived from job data; Live map opens the per-boat embed.
+  - **No OpenStreetMap tiles.** OSM blocked the app ("Access blocked … tile usage policy") when
+    opened from disk. USGS (public domain) replaced it; CARTO / Esri free tiers are non-commercial.
+  - **NOAA:** use the WMS endpoint (`NOAA_WMS`). The cached tile / WMTS endpoints 404 for Houston.
+    512px tiles keep the request count down; the first requests can take 18 to 40 s.
+  - **Spots live on ports:** older devices keep the extra `lat` / `lon` because they save whole
+    port objects. The map never writes jobs.
+  - **Leaflet `loading` fires during `addTo`:** set `fleet.base` first, or the badge never shows.
+  - **Layout:** `fleetTextW` measures labels on a canvas, so it must match the `.flbl` CSS.
+    Stack spacing `S` (38 / 34 px) must exceed the label height (33 px). `fleetFit` nudges the map
+    using `fleet.boxes` so label stacks stay inside.
+  - **Colours:** dots use `STATUS_COLORS` (chips), not the vivid `DOT_COLORS` (job list sidebar).
+    The arriving ring uses the chip colour when the chip text is white.
+  - **Leaflet's z-indexes** are contained by `#fleetMap{isolation:isolate; z-index:0}`, so they
+    don't cover the top bar, Notes or overlays.
+- **Line endings:** `index.html` is CRLF. `sed -i` in Git Bash rewrote it as LF; edit it with
+  Python scripts that write CRLF back.
 - **IndexedDB cleanup in tests:** `deleteDatabase` is blocked while the app page has the database
   open. Navigate to another page on the same origin first.
 - **Testing:** no Node or test suite here; test in the browser pane over `python -m http.server`.
@@ -176,5 +220,6 @@ job's boats on the Job Board. We researched it, and he tabled it (see Still to d
 
 ## Next step
 
-Paul tries Import report and the In-transit difference on live jobs and sends back anything that
-lands in the wrong place. The Job Board map waits until he picks it up again.
+Paul updates his devices to V.3.0.0, places his terminals on the Boat map, and runs it on live
+jobs. He also still needs to try Import report and the In-transit difference on live jobs. Then
+he sends back anything that looks wrong.
