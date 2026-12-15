@@ -1,0 +1,15 @@
+# ---- tooling ----
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- REAL JOB DATA: never commit (this repo is public) ----
+# Export jobs (JSON backup) downloads hold client names, emails, vessels and job numbers.
+bv_jobs_backup*.json
+*.png
+*.jpg
+*.jpeg
+*.pdf
