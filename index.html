@@ -48,7 +48,7 @@ button{font-family:'Inter',sans-serif; cursor:pointer;}
 #clientCloseTop, #boatCloseTop{margin-left:4px; flex:0 0 auto;}
 .card-b{padding:14px 16px 16px;}
 .grid2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 12px;}
-.grid1{display:grid; grid-template-columns:1fr; gap:10px;}
+.grid1{display:grid; grid-template-columns:minmax(0,1fr); gap:10px;}
 .grid-times{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 12px;}
 .lblhint{font-weight:500; text-transform:none; letter-spacing:0; color:var(--hint); font-style:italic;}
 .fld label{display:block; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--label); margin-bottom:4px;}
@@ -56,7 +56,8 @@ button{font-family:'Inter',sans-serif; cursor:pointer;}
 .fld input::placeholder,.fld textarea::placeholder{color:#B7C1D6; font-style:italic; opacity:1;}
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:none; border-color:var(--deep); box-shadow:0 0 0 3px rgba(27,44,94,.12);}
 textarea.grow{min-height:0; resize:none; overflow:hidden; line-height:1.5;}
-textarea.tall{min-height:230px; resize:vertical; line-height:1.55;}
+/* Operational Comments: grows and shrinks with its text (autosize); never scrolls inside */
+textarea.fit{min-height:96px; resize:none; overflow:hidden; line-height:1.55;}
 .fld .row{display:flex; gap:8px; align-items:flex-start;}
 .fld .row textarea,.fld .row input{flex:1}
 .span2{grid-column:1 / -1;}
@@ -85,6 +86,8 @@ textarea.tall{min-height:230px; resize:vertical; line-height:1.55;}
 .emailblk{border:1px solid var(--line); border-radius:11px; padding:12px; margin-bottom:12px; background:#FBFCFE;}
 .emailblk .eb-h{display:flex; align-items:center; margin-bottom:10px;}
 .emailblk .eb-h .eb-t{font-family:'Archivo'; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--deep);}
+.emailblk .eb-h .eb-find{margin-left:auto; padding:5px 10px; font-size:12px;}
+.emailblk .eb-h .eb-find + .eb-del{margin-left:8px;}
 .emailblk .eb-h .eb-del{margin-left:auto; border:1px solid #F0C4CA; background:#fff; color:var(--red); border-radius:8px; width:30px; height:30px; font-size:16px; line-height:1;}
 .emailblk .fld{margin-bottom:9px;}
 .emailblk .fld:last-child{margin-bottom:0;}
@@ -123,12 +126,8 @@ textarea.tall{min-height:230px; resize:vertical; line-height:1.55;}
 .doc-etf{font-size:13px; display:flex; flex-wrap:wrap; gap:6px 26px; font-variant-numeric:tabular-nums;}
 .doc-etf .k{color:#5A6A8C;}
 .doc-etf b{font-family:'Archivo'; color:#D6152C; font-weight:600;}
+.doc-bq{margin-bottom:10px;}
 .doc-comments{font-size:13.5px; white-space:pre-wrap; line-height:1.6; color:#17203A;}
-#updHistField{display:flex; flex-wrap:wrap; gap:0 26px; align-items:flex-start;}
-#updHistField .uh-col{display:flex; flex-direction:column;}
-#updHistField.uh-editing{display:block; white-space:pre-wrap; outline:2px solid var(--navy); outline-offset:-1px; background:#fff; cursor:text;}
-.doc-hist{display:flex; flex-wrap:nowrap; gap:0 18px; align-items:flex-start; font-size:12.5px; line-height:1.55; color:#17203A;}
-.doc-hist .dh-col{display:flex; flex-direction:column; white-space:nowrap;}
 /* preview toggles + email picker */
 .togglerow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
 .toggle{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:#fff; border-radius:20px; padding:7px 13px; font-size:13px; color:var(--label); user-select:none; cursor:pointer;}
@@ -171,6 +170,9 @@ body.dark .tlhead{background:#16203A;}
 body.dark .tlwknd{background:rgba(255,255,255,.05);}
 body.dark .boatrow input, body.dark .clirow input{background:#0F1830; color:var(--ink); border-color:var(--line);}
 body.dark .clirow{background:#1D2A4A; border-color:#2A3450;}
+body.dark .clirow textarea{background:#0F1830; color:var(--ink); border-color:var(--line);}
+body.dark .phr{background:#1D2A4A; color:var(--ink); border-color:#2A3450;}
+body.dark .phr.phr-act{background:none; color:var(--label);}
 body.dark .actbar-in{background:transparent;}
 body.dark .actbar{background:rgba(14,21,38,.94); border-color:#232E4E;}
 body.dark .toggle{background:#1D2A4A; color:var(--ink); border-color:#2A3450;}
@@ -279,6 +281,44 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
 .boatrow .blink{flex:3;}
 /* misc */
 .hintline{font-size:12.5px; color:var(--hint); margin-top:10px; line-height:1.5;}
+/* import from a report */
+.impdrop{border:2px dashed var(--line); border-radius:12px; padding:22px 14px; text-align:center; color:var(--label); font-size:13.5px; background:#FBFCFE;}
+.impdrop.over{border-color:var(--deep); background:#EEF3FB;}
+.imptbl{width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed;}
+.imptbl th:nth-child(1){width:28px;} .imptbl th:nth-child(2){width:36%;} .imptbl th:nth-child(3){width:30%;}
+.imptbl th{font-family:'Archivo'; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--label); text-align:left; padding:10px 6px 5px; border-bottom:1px solid var(--line);}
+.imptbl td{padding:6px; border-bottom:1px solid #EEF1F6; vertical-align:top; overflow-wrap:anywhere;}
+.imptbl td.cb{width:26px;}
+.imptbl td.nv{font-weight:600; color:var(--deep); white-space:pre-line;}
+.imptbl td.cv{color:var(--label); white-space:pre-line;}
+.imptbl tr.grp td{font-family:'Archivo'; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--deep); background:#F4F7FC; padding:7px 6px;}
+.imptbl select{width:100%; border:1px solid var(--line); border-radius:8px; padding:5px 6px; font-size:12.5px; background:#fff;}
+.impsrc{display:block; font-size:11.5px; color:var(--hint); font-weight:400;}
+body.dark .impdrop{background:#16203A;}
+body.dark .imptbl tr.grp td{background:#1D2A4A;}
+body.dark .imptbl td{border-color:#232E4E;}
+body.dark .imptbl select{background:#0F1830; color:var(--ink); border-color:var(--line);}
+/* per-barge open / close figures (Volume comparison) */
+#bargeQtyBox{margin-top:12px;}
+.bqt{width:100%; border-collapse:collapse; font-size:13px;}
+.bqt th{font-family:'Archivo'; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--label); text-align:left; padding:0 4px 5px;}
+.bqt td{padding:3px 4px; vertical-align:middle;}
+.bqt input{width:100%; min-width:0; border:1px solid var(--line); border-radius:8px; padding:7px 8px; font-size:13.5px; font-family:'Inter'; background:#fff; color:var(--ink); font-variant-numeric:tabular-nums;}
+.bqt td.n{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--deep);}
+.bqt tr.tot td{border-top:1px solid var(--line); font-weight:600; padding-top:7px;}
+.bqt .bqdel{border:1px solid #F0C4CA; background:#fff; color:var(--red); border-radius:8px; width:30px; height:30px; font-size:15px; line-height:1;}
+.bq-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; align-items:center;}
+.fld input[readonly]{background:#F1F4F9; color:var(--deep);}
+body.dark .bqt input{background:#0F1830; color:var(--ink); border-color:var(--line);}
+body.dark .fld input[readonly]{background:#16203A;}
+@media(max-width:560px){ .bqt th{font-size:9.5px;} .bqt td{padding:3px 2px;} .bqt input{padding:6px 4px; font-size:13px;} .bqt td.n{font-size:12px;} .bqt .dcol{display:none;} .bqt .bqdel{width:26px; height:28px;} }
+/* quick phrases: tap to insert into Operational Comments */
+.phrases{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+.phr{border:1px solid var(--line); background:#F4F7FC; color:var(--deep); border-radius:16px; padding:6px 12px; font-size:12.5px; font-family:'Inter'; max-width:min(280px, 100%); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;}
+.phr:hover{border-color:var(--deep);}
+.phr.phr-act{background:none; border-style:dashed; color:var(--label);}
+.clirow textarea{flex:1; min-width:0; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13px; font-family:'Inter'; line-height:1.45; resize:none; overflow:hidden;}
+@media(max-width:560px){ .phr{max-width:100%;} }
 .linkline{font-size:13px; margin-top:10px; word-break:break-all;}
 .linkline a{color:#164E9E; text-decoration:none; font-weight:500;}
 .toast{position:fixed; bottom:calc(env(safe-area-inset-bottom,0px) + 78px); left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; font-size:13.5px; padding:10px 18px; border-radius:22px; z-index:99; opacity:0; transition:opacity .25s; pointer-events:none; max-width:88vw; text-align:center;}
@@ -374,6 +414,36 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
     </div>
   </div>
 </div>
+<div id="importOverlay" style="display:none; position:fixed; inset:0; background:rgba(16,30,66,.45); z-index:80;">
+  <div class="card" style="max-width:780px; margin:40px auto 0; max-height:calc(100vh - 80px); overflow:auto;">
+    <div class="card-h" style="position:sticky; top:0; z-index:2; border-radius:13px 13px 0 0;"><h2>Import from a report</h2><span class="tag" id="impTag"></span><button class="btn btn-sm" id="impCloseTop">Close</button></div>
+    <div class="card-b">
+      <div id="impStart">
+        <div class="impdrop" id="impDrop">
+          <div style="font-weight:600; color:var(--deep);">Drop a BV report PDF here</div>
+          <div style="margin:8px 0;">or</div>
+          <button class="btn btn-sm btn-navy" type="button" id="impPick">Choose PDF&hellip;</button>
+          <input type="file" id="impFile" accept="application/pdf,.pdf" style="display:none">
+        </div>
+        <div class="fld" style="margin-top:14px;"><label>&hellip;or paste text <span class="lblhint">a Time Log or Summary of Figures copied from a report, or an email with date-times</span></label>
+          <textarea id="impText" style="min-height:110px; resize:vertical; font-size:13px;" placeholder="1-Jul-2026 08:15 Cargo hose connected&#10;1-Jul-2026 09:00 Commenced discharging&#10;&hellip;"></textarea></div>
+        <div style="display:flex; gap:8px;"><button class="btn btn-sm btn-navy" type="button" id="impRead">Read pasted text</button></div>
+        <p class="hintline">Nothing changes until you press Apply on the next screen. PDFs that are scanned images have no text to read.</p>
+      </div>
+      <div id="impReview" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+<div id="phraseOverlay" style="display:none; position:fixed; inset:0; background:rgba(16,30,66,.45); z-index:80;">
+  <div class="card" style="max-width:620px; margin:60px auto 0; max-height:calc(100vh - 120px); overflow:auto;">
+    <div class="card-h" style="position:sticky; top:0; z-index:2; border-radius:13px 13px 0 0;"><h2>Quick phrases</h2><span class="tag" id="phraseCount"></span><button class="btn btn-sm" id="phraseCloseTop">Close</button></div>
+    <div class="card-b">
+      <div id="phraseEditList"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;"><button class="btn btn-sm btn-navy" id="phraseAdd">&#43; Add phrase</button><button class="btn btn-sm" id="phraseClose" style="margin-left:auto">Close</button></div>
+      <p class="hintline">Tap a phrase under Operational Comments to put it on its own line at the cursor (or at the end). Edits save when you leave a field; &#8593; moves a phrase up the list. The list syncs across devices.</p>
+    </div>
+  </div>
+</div>
 <div id="boatOverlay" style="display:none; position:fixed; inset:0; background:rgba(16,30,66,.45); z-index:80;">
   <div class="card" style="max-width:600px; margin:60px auto 0; max-height:calc(100vh - 120px); overflow:auto;">
     <div class="card-h" style="position:sticky; top:0; z-index:2; border-radius:13px 13px 0 0;"><h2>Saved boats</h2><span class="tag" id="boatCount"></span><button class="btn btn-sm" id="boatCloseTop">Close</button></div>
@@ -437,10 +507,7 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
       <div class="card-h"><h2>Job information</h2><span class="tag" id="lastSentTag" style="color:var(--deep)"></span><span class="tag" id="savedTag"></span><span class="chev">&#9662;</span></div>
       <div class="card-b"><div class="grid2" id="secJob"></div>
       <div id="boatCtl" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;"></div>
-      <div id="updHistWrap" style="margin-top:14px;">
-        <div style="font-family:'Archivo'; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--label); margin-bottom:5px;">Update History</div>
-        <div id="updHistField" tabindex="0" style="border:1px solid var(--line); border-radius:9px; padding:9px 11px; min-height:40px; font-size:13.5px; line-height:1.55; white-space:pre-wrap; color:var(--deep); background:#FBFCFE; cursor:pointer;"></div>
-      </div></div>
+      </div>
       </div>
     </div>
     <div class="card">
@@ -473,6 +540,7 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
       <div class="card-h"><h2>Volume comparison</h2><select class="psel" data-psel="1" title="Parcel shown"></select><span class="chev" style="margin-left:auto">&#9662;</span></div>
       <div class="card-b">
         <div class="grid2" id="secVol"></div>
+        <div id="bargeQtyBox"></div>
         <div class="calc" id="volCalc"></div>
       </div>
       </div>
@@ -518,6 +586,7 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
   <div class="view" id="view-preview">
     <div class="togglerow" id="prevToggles"></div>
     <div class="togglerow" id="emailPick" style="display:none"></div>
+    <div class="togglerow" id="threadRow"></div>
     <div class="doc" id="docWrap"><div id="docNode"></div></div>
     <div class="imgout" id="imgOut"></div>
     <div class="card" id="mapCard" style="display:none">
@@ -613,7 +682,7 @@ body.dark .help .cpblock{background:#0F1830; color:#CBD6EC;}
 
 <script>
 "use strict";
-const APP_VERSION = "V.2.6.0";
+const APP_VERSION = "V.2.8.0";
 /* Update image render scale. Layout is 720px wide, so final PNG width = 720 * IMG_SCALE.
    1 => 720px (current, smallest readable). 1.25 => 900px. 1.5 => 1080px. 2 => 1440px (original, very large). */
 const IMG_SCALE = 1;
@@ -692,6 +761,12 @@ async function loadState(){
     if(nraw == null) nraw = localStorage.getItem("bv_notes_v1");
     if(nraw){ const nd = JSON.parse(nraw); notes = nd.list || []; notesUpdatedAt = nd.updatedAt || 0; }
   } catch(e){ notes = []; }
+  try{
+    let fraw = null;
+    if(useIDB) fraw = await idbGet("phrases");
+    if(fraw == null) fraw = localStorage.getItem("bv_phrases_v1");
+    if(fraw){ const fd = JSON.parse(fraw); phrases = fd.list || []; phrasesUpdatedAt = fd.updatedAt || 0; }
+  } catch(e){ phrases = []; }
 }
 function updateTopMeter(){
   const el = document.getElementById("topMeter");
@@ -726,10 +801,13 @@ function migrate(j){
   /* parcels (V.2.6): absent on older jobs = one cargo */
   if(!Array.isArray(j.parcels)) j.parcels = [];
   if(!Array.isArray(j.pCustomTimes)) j.pCustomTimes = [];
+  if(j.qtyUnit == null) j.qtyUnit = "";   /* V.2.7: quantity units, blank = none printed */
+  if(!Array.isArray(j.bargeQty)) j.bargeQty = [];   /* V.2.8: per-barge open / close [{name, open, close}] */
   j.parcels.forEach(p => {
     if(!p.id) p.id = uid();
     PARCEL_KEYS.forEach(k => { if(!(k in p)) p[k] = ""; });
     if(!Array.isArray(p.pCustomTimes)) p.pCustomTimes = [];
+    if(!Array.isArray(p.bargeQty)) p.bargeQty = [];
   });
 }
 let boats = [];
@@ -892,6 +970,24 @@ function persistClients(){
       .catch(()=>{});
   }
 }
+/* Quick phrases for Operational Comments: [{id, text}], kept in the user's order.
+   Stored and synced like saved clients (meta doc "phrases"). */
+let phrases = [];
+let phrasesUpdatedAt = 0;
+function persistPhrasesLocal(){
+  const data = JSON.stringify({list: phrases, updatedAt: phrasesUpdatedAt});
+  if(useIDB){ idbSet("phrases", data).catch(()=>{}); }
+  else { try{ localStorage.setItem("bv_phrases_v1", data); }catch(e){} }
+}
+function persistPhrases(){
+  phrasesUpdatedAt = Date.now();
+  persistPhrasesLocal();
+  if(fb.on && fb.db && !fb.viewOnly){
+    fb.db.collection("users").doc(fb.uid).collection("meta").doc("phrases")
+      .set({list: JSON.parse(JSON.stringify(phrases)), updatedAt: phrasesUpdatedAt})
+      .catch(()=>{});
+  }
+}
 function persist(){
   const data = JSON.stringify(state.jobs);
   if(useIDB){
@@ -915,6 +1011,8 @@ function uid(){ return "j" + Date.now().toString(36) + Math.random().toString(36
 function activeJob(){ return state.jobs.find(j => j.id === state.activeId); }
 
 /* ================= status scheme (from the xlsm) ================= */
+/* Quantity units (V.2.7). Blank = no unit printed, as before. Saved per job / parcel in qtyUnit. */
+const QTY_UNITS = ["", "BBLS", "GALS", "MT", "LT", "M3"];
 const STATUSES = ["0.0 Working","1.0 Incoming","1.1 Pending","1.2 ST Close","1.3 Needs Load","1.4 Testing Underway","2.0 Completed","3.0 Confirm Sent","3.1 Shore Confirmed","4.0 Confirmed","5.0 Final Sent","7.0 Preview","8.0 Job Completed"];
 const STATUS_COLORS = {
   "0.0": {bg:"#C6EFCE", fg:"#1E5631"},
@@ -972,8 +1070,7 @@ const DOC_TITLES = {
   vol: "Volume comparison (unconfirmed)",
   etf: "Estimated time of finish",
   comments: "Operational Comments",
-  position: "Vessel position",
-  history: "Update History"
+  position: "Vessel position"
 };
 /* ================= field configs ================= */
 const JOB_FIELDS = [
@@ -982,6 +1079,7 @@ const JOB_FIELDS = [
   {k:"barges",  l:"Barge(s)",        ph:"ex: KIRBY 27715 / PBL 3422 or -", hint:"Add a / in between each barge"},
   {k:"operation",l:"Operation",      type:"select", opts:["","LOAD","DISCH","XFER"], dynOpts:()=>allOps()},
   {k:"cargo",   l:"Cargo",           ph:"ex: HS VTB"},
+  {k:"qtyUnit", l:"Units",           type:"select", opts:QTY_UNITS, hint:"for volume, ETF and rate"},
   {k:"port",    l:"Port",            ph:"ex: VALERO TXC", listId:"portNames"},
   {k:"sts",     l:"S/T(s)",          ph:"ex: 089"},
   {k:"vef",     l:"VEF",             ph:"ex: 0.9994", num:true},
@@ -1078,7 +1176,7 @@ const RATE_FIELDS = [
 const P1_ID = "p1";
 const jobField = (k)=> JOB_FIELDS.find(f => f.k === k);
 const PARCEL_FIELDS = [
-  jobField("cargo"), jobField("operation"), jobField("sts"),
+  jobField("cargo"), jobField("operation"), jobField("sts"), jobField("qtyUnit"),
   {k:"pBarges", l:"Barge(s) for this parcel", ph:"blank = the job's barges"},
   {k:"pJobNo",  l:"BV Job# for this parcel",  ph:"blank = the job's BV Job#"}
 ];
@@ -1087,9 +1185,9 @@ const PARCEL_KEYS = [].concat(
   MOVE_TIMES.filter(f => f.pcl).map(f => f.k),
   VOL_FIELDS.filter(f => f.k !== "vef").map(f => f.k),   /* VEF is the vessel's, shared */
   ETF1_FIELDS.map(f => f.k), ETF2_FIELDS.map(f => f.k), RATE_FIELDS.map(f => f.k));
-const PARCEL_KEYSET = new Set(PARCEL_KEYS.concat(["pCustomTimes"]));
+const PARCEL_KEYSET = new Set(PARCEL_KEYS.concat(["pCustomTimes", "bargeQty"]));
 function blankParcel(){
-  const p = {id: uid(), pCustomTimes: []};
+  const p = {id: uid(), pCustomTimes: [], bargeQty: []};
   PARCEL_KEYS.forEach(k => { p[k] = ""; });
   return p;
 }
@@ -1114,6 +1212,7 @@ function pview(j, idx){
   const v = Object.assign({}, j);
   if(t !== j) PARCEL_KEYS.forEach(k => { v[k] = t[k]; });
   v.customTimes = (j.customTimes || []).concat(t.pCustomTimes || []);
+  v.bargeQty = Array.isArray(t.bargeQty) ? t.bargeQty : [];   /* per-barge open / close (V.2.8) */
   if(isMulti(j)){
     if(t.pBarges && String(t.pBarges).trim()) v.barges = String(t.pBarges).trim();
     if(t.pJobNo && String(t.pJobNo).trim()) v.jobNo = String(t.pJobNo).trim();
@@ -1146,7 +1245,7 @@ function jobOpsCargo(j){
 function blankJob(){
   const j = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), customTimes: [],
     status:"1.1 Pending", incVol:true, incEtf:false, incTimes:true, incRate:false, incVslLbl:true, asOf:"", comments:"", refNo:"", mapImg:"", updateHistory:"",
-    emails:[{to:"", cc:"", subject:"", ref:"", relay:"*BV*"}], sendIdx:0, parcels:[], pCustomTimes:[] };
+    emails:[{to:"", cc:"", subject:"", ref:"", relay:"*BV*"}], sendIdx:0, parcels:[], pCustomTimes:[], bargeQty:[] };
   [].concat(JOB_FIELDS, PARCEL_FIELDS, MOVE_TIMES, VOL_FIELDS, ETF1_FIELDS, ETF2_FIELDS, RATE_FIELDS)
     .forEach(f => { if(!(f.k in j)) j[f.k] = ""; });
   return j;
@@ -1210,91 +1309,42 @@ function updateLastSentTag(j){
   };
 }
 function markSent(j){
-  /* Called on actual send (Open email / Shortcut). Drives staleness, and
-     records ONE history line for the first send after each Create image. */
+  /* Called on actual send (Open email / Shortcut). Drives Last Update Sent and staleness.
+     (V.2.7.0: the Update History log is no longer kept or shown; old jobs keep their
+     updateHistory text untouched for older devices.) */
   j.lastSent = Date.now();
   j.updatedAt = j.lastSent;
-  if(state.histArmed === j.id){
-    state.histArmed = null;
-    stampHistory(j);
-    return;   /* stampHistory persists and refreshes */
-  }
   persist();
   updateLastSentTag(j);
-}
-function stampHistory(j){
-  /* One line per update round. Armed by Create image, fired by the first
-     Open email / Shortcut after it — so sending the same update to 5
-     customers records a single entry. */
-  const now = Date.now();
-  const rest = (j.updateHistory && j.updateHistory.trim())
-    ? j.updateHistory.replace(/^\n+/, "").split("\n") : [];
-  j.updateHistory = "Sent " + fmtSentAt(now) + (rest.length ? "\n" + rest.join("\n") : "");
-  j.updatedAt = now;
-  persist();
-  updateLastSentTag(j);
-  renderUpdHist(j);
-}
-function updHistLines(s){
-  return (s || "").replace(/\r/g, "").split("\n").map(x => x.trim()).filter(Boolean);
-}
-/* Split lines into columns. perCol rows per column, filling column 1 top-down first. */
-function updHistCols(lines, perCol){
-  const cols = [];
-  for(let i = 0; i < lines.length; i += perCol) cols.push(lines.slice(i, i + perCol));
-  return cols;
-}
-function updHistColsHTML(lines, perCol, cls){
-  return updHistCols(lines, perCol).map(col =>
-    '<div class="' + cls + '">' + col.map(l => "<div>" + esc(l) + "</div>").join("") + "</div>"
-  ).join("");
-}
-function renderUpdHist(j){
-  const el = document.getElementById("updHistField");
-  if(!el) return;
-  if(el.dataset.editing === "1") return;   /* don't clobber an in-progress edit */
-  const lines = updHistLines(j && j.updateHistory);
-  if(lines.length){
-    el.innerHTML = updHistColsHTML(lines, 10, "uh-col");
-    el.style.color = "var(--deep)";
-  } else {
-    el.textContent = "\u2014";
-    el.style.color = "var(--hint)";
-  }
-  el.onclick = ()=>{
-    if(el.dataset.editing === "1") return;
-    const j2 = activeJob(); if(!j2) return;
-    startUpdHistEdit(el, j2);
-  };
-}
-function startUpdHistEdit(el, j){
-  el.dataset.editing = "1";
-  el.classList.add("uh-editing");
-  el.textContent = j.updateHistory ? j.updateHistory.replace(/\r/g, "").trim() : "";
-  el.setAttribute("contenteditable", "plaintext-only");
-  if(el.contentEditable !== "plaintext-only") el.setAttribute("contenteditable", "true");
-  el.focus();
-  /* caret to end */
-  try {
-    const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
-    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-  } catch(e){}
-  const finish = ()=>{
-    el.removeEventListener("blur", finish);
-    el.removeAttribute("contenteditable");
-    el.classList.remove("uh-editing");
-    el.dataset.editing = "0";
-    const j2 = activeJob(); if(!j2) return;
-    const raw = (el.innerText || "").replace(/\r/g, "");
-    j2.updateHistory = updHistLines(raw).join("\n");
-    j2.updatedAt = Date.now(); persist();
-    renderUpdHist(j2);
-  };
-  el.addEventListener("blur", finish);
 }
 function sentActive(j){
   const st = parseFloat(j.status);
   return isNaN(st) || st < 2;   /* the clock stops at 2.0 Completed and beyond */
+}
+/* Automatic status (V.2.8): Commenced / Hose on -> 0.0 Working (from any 1.x status);
+   Completed / Hose off on every parcel -> 2.0 Completed (from 0.x / 1.x). Only moves forward:
+   a job at 2.0 or later is never touched. Returns true when it changed the status. */
+const STATUS_TIME_KEYS = new Set(["comm", "hoseOn", "comp", "hoseOff"]);
+function autoStatus(j){
+  if(!j) return false;
+  const st = String(j.status || "").trim();
+  const code = parseFloat(st);
+  const early = !st || (!isNaN(code) && code >= 1 && code < 2);   /* 1.x: incoming / pending / waiting */
+  const working = !isNaN(code) && code < 1;                        /* 0.0 Working */
+  const n = parcelCount(j);
+  const filled = (i, k)=> !!String(ptarget(j, i)[k] || "").trim();
+  const ids = Array.from({length: n}, (_, i) => i);
+  const started = ids.some(i => filled(i, "comm") || filled(i, "hoseOn"));
+  const done = ids.every(i => filled(i, "comp") || filled(i, "hoseOff"));
+  let want = null;
+  if(done && (early || working)) want = "2.0 Completed";
+  else if(started && early) want = "0.0 Working";
+  if(!want || want === st) return false;
+  j.status = want; j.updatedAt = Date.now(); persist();
+  const sel = document.querySelector('#secJob [data-k="status"]');
+  if(sel && activeJob() === j) sel.value = want;
+  toast("Status changed to " + want);
+  return true;
 }
 function sentOverdue(j){
   return !!(j.lastSent && sentActive(j) && (Date.now() - j.lastSent) / 3600000 >= 16);
@@ -1344,7 +1394,7 @@ function autosize(el){
   el.style.height = (el.scrollHeight + 2) + "px";
 }
 function autosizeAll(root){
-  (root || document).querySelectorAll("textarea.grow").forEach(autosize);
+  (root || document).querySelectorAll("textarea.grow, textarea.fit").forEach(autosize);
 }
 
 /* ================= formulas (mirroring Sheet1) ================= */
@@ -1629,7 +1679,9 @@ function renderTimeline(){
     const od = sentOverdue(j);
     const bgs = (j.barges && j.barges.trim() && j.barges.trim() !== "-") ? " (" + j.barges.trim() + ")" : "";
     const l1 = (j.vessel || "Untitled") + bgs + (j.port && String(j.port).trim() ? " - " + j.port.trim() : "");
-    const l2 = (j.jobNo ? j.jobNo + " - " : "") + (j.jEta || "");
+    const oc = jobOpsCargo(j);
+    const opc = [oc.ops, oc.cargo].filter(Boolean).join(" ");
+    const l2 = (opc ? opc + " \u00b7 " : "") + (j.jobNo ? j.jobNo + " - " : "") + (j.jEta || "");
     mctx.font = "600 11.5px Inter, sans-serif";
     const tw1 = mctx.measureText(l1).width;
     mctx.font = "10.5px Inter, sans-serif";
@@ -1689,7 +1741,10 @@ document.getElementById("tlToggle").onclick = ()=>{
     lastW = w;
     document.documentElement.style.setProperty("--pagew", w + "px");
     clearTimeout(t);
-    t = setTimeout(()=>{ if(state.view === "jobs") renderTimeline(); }, 120);
+    t = setTimeout(()=>{
+      if(state.view === "jobs") renderTimeline();
+      else if(state.view === "edit") autosizeAll(document.getElementById("view-edit"));
+    }, 120);
   };
   sync();
   if(window.ResizeObserver) new ResizeObserver(sync).observe(document.documentElement);
@@ -1806,13 +1861,16 @@ function renderEditor(){
   renderMapUI("edit");
   j.asOf = nowStamp(); persist();
   updateLastSentTag(j);
-  renderUpdHist(j);
   document.getElementById("secComments").innerHTML =
     '<div class="fld"><label>Update info as of</label><div class="row">' +
       '<input data-k="asOf" value="' + esc(j.asOf) + '" placeholder="6/5/26 1918">' +
       '<button class="btn btn-sm" type="button" id="btnNow">Now</button></div></div>' +
     '<div class="fld"><label>Operational Comments</label>' +
-      '<textarea class="tall" data-k="comments" placeholder="ex: Completion update. More info to follow soonest available.">' + esc(j.comments) + "</textarea></div>";
+      '<textarea class="fit" data-k="comments" placeholder="ex: Completion update. More info to follow soonest available.">' + esc(j.comments) + "</textarea>" +
+      '<div class="phrases" id="phraseChips"></div></div>';
+  const cmtBox = document.querySelector('#secComments textarea[data-k="comments"]');
+  ["focus","pointerdown","keydown","select"].forEach(ev => cmtBox.addEventListener(ev, ()=>{ cmtBox.dataset.touched = "1"; }));
+  renderPhraseChips();
   document.getElementById("btnNow").onclick = ()=>{
     const jj = activeJob(); jj.asOf = nowStamp(); jj.updatedAt = Date.now(); persist();
     document.querySelector('[data-k="asOf"]').value = jj.asOf;
@@ -1833,6 +1891,7 @@ function renderParcelSections(j){
   renderParcels(j);
   renderTimes(j);
   document.getElementById("secVol").innerHTML = VOL_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
+  renderBargeQty(j);
   document.getElementById("secEtf1").innerHTML = ETF1_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
   document.getElementById("secEtf2").innerHTML = ETF2_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
   document.getElementById("secRate").innerHTML = RATE_FIELDS.map(f => fieldHTML(f, pv[f.k])).join("");
@@ -1861,11 +1920,143 @@ function refreshParcelLabels(j){
   });
   document.getElementById("parcelTag").textContent = multi ? n + " parcels" : "1 cargo";
 }
+/* ---------- per-barge open / close figures ----------
+   Stored per parcel in bargeQty [{name, open, close}] (parcel 1 = the job's own). Each column
+   that holds a number is totalled into Vsl/Bg arrival (open) / departure (close), and that
+   box turns read-only while the list drives it. */
+function bargeNames(j, idx){
+  const b = String(pview(j, idx).barges || "").trim();
+  if(!b || b === "-") return [];
+  return b.split(/\s*[\/,;&]\s*/).map(x => x.trim()).filter(x => x && x !== "-");
+}
+function bqSum(rows, k){
+  let any = false, sum = 0;
+  rows.forEach(r => { const n = pNum(r[k]); if(n != null){ any = true; sum += n; } });
+  return any ? Math.round(sum * 100) / 100 : null;
+}
+function fmt2(n){ return n == null ? "" : n.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+/* push the list's totals into vArr / vDpt of parcel idx; returns true if anything changed */
+function applyBargeTotals(j, idx){
+  const t = ptarget(j, idx);
+  const rows = Array.isArray(t.bargeQty) ? t.bargeQty : [];
+  let changed = false;
+  [["open","vArr"],["close","vDpt"]].forEach(([c, k]) => {
+    const tot = bqSum(rows, c);
+    if(tot == null) return;
+    const str = fmt2(tot);
+    if(t[k] !== str){ t[k] = str; changed = true; }
+  });
+  return changed;
+}
+function renderBargeQty(j){
+  const box = document.getElementById("bargeQtyBox"); if(!box) return;
+  const idx = state.pIdx || 0;
+  const t = ptarget(j, idx);
+  const rows = Array.isArray(t.bargeQty) ? t.bargeQty : [];
+  ["vArr","vDpt"].forEach(k => {
+    const el = document.querySelector('#secVol [data-k="' + k + '"]');
+    if(!el) return;
+    const driven = bqSum(rows, k === "vArr" ? "open" : "close") != null;
+    el.readOnly = driven;
+    el.title = driven ? "Total of the per-barge figures below" : "";
+  });
+  if(!rows.length){
+    box.innerHTML = '<div class="bq-btns"><button class="btn btn-sm" type="button" id="bqStart">&#43;&nbsp; Per-barge figures</button>' +
+      '<span class="lblhint">each barge&rsquo;s open / close, added up into arrival and departure</span></div>';
+    document.getElementById("bqStart").onclick = ()=>{
+      const jj = activeJob(); const tt = ptarget(jj, state.pIdx || 0);
+      const names = bargeNames(jj, state.pIdx || 0);
+      tt.bargeQty = (names.length ? names : ["", ""]).map(n => ({name: n, open: "", close: ""}));
+      if(jj.incBargeQty == null) jj.incBargeQty = true;
+      jj.updatedAt = Date.now(); persist(); renderBargeQty(jj);
+      const first = box.querySelector('input[data-bqk="open"]'); if(first) first.focus();
+    };
+    return;
+  }
+  const diff = (r)=>{ const a = pNum(r.open), b = pNum(r.close); return (a == null || b == null) ? null : Math.abs(a - b); };
+  const so = bqSum(rows, "open"), sc = bqSum(rows, "close");
+  const missing = rows.some(r => (pNum(r.open) == null) !== (pNum(r.close) == null) || (so != null && pNum(r.open) == null) || (sc != null && pNum(r.close) == null));
+  box.innerHTML = '<table class="bqt"><tr><th style="width:30%">Barge</th><th>Open (arrival)</th><th>Close (departure)</th><th class="dcol" style="text-align:right">Diff</th><th></th></tr>' +
+    rows.map((r, i) =>
+      "<tr><td><input data-bqi=\"" + i + "\" data-bqk=\"name\" value=\"" + esc(r.name || "") + "\" placeholder=\"Barge\"></td>" +
+      "<td><input data-bqi=\"" + i + "\" data-bqk=\"open\" value=\"" + esc(r.open || "") + "\" inputmode=\"decimal\" placeholder=\"0.00\"></td>" +
+      "<td><input data-bqi=\"" + i + "\" data-bqk=\"close\" value=\"" + esc(r.close || "") + "\" inputmode=\"decimal\" placeholder=\"0.00\"></td>" +
+      '<td class="n dcol" data-bqd="' + i + '">' + (diff(r) == null ? "&mdash;" : fmtN(diff(r))) + "</td>" +
+      '<td><button class="bqdel" type="button" data-bqdel="' + i + '" title="Remove this barge">&#215;</button></td></tr>'
+    ).join("") +
+    '<tr class="tot"><td>Total' + (missing ? ' <span class="lblhint" title="Some barges are missing a figure">&#9888; incomplete</span>' : "") + "</td>" +
+      '<td class="n" id="bqTo">' + (so == null ? "&mdash;" : fmtN(so)) + '</td><td class="n" id="bqTc">' + (sc == null ? "&mdash;" : fmtN(sc)) + "</td>" +
+      '<td class="n dcol" id="bqTd">' + ((so == null || sc == null) ? "&mdash;" : fmtN(Math.abs(so - sc))) + "</td><td></td></tr></table>" +
+    '<div class="bq-btns"><button class="btn btn-sm" type="button" id="bqAdd">&#43; Barge</button>' +
+      '<button class="btn btn-sm" type="button" id="bqClear" style="color:var(--red); border-color:#F0C4CA;">Remove per-barge figures</button>' +
+      '<span class="lblhint">totals fill Vsl/Bg arrival &amp; departure</span></div>';
+  box.querySelectorAll("[data-bqdel]").forEach(b => b.onclick = ()=>{
+    const jj = activeJob(); const tt = ptarget(jj, state.pIdx || 0);
+    tt.bargeQty.splice(+b.dataset.bqdel, 1);
+    bargeChanged(jj, true);
+  });
+  document.getElementById("bqAdd").onclick = ()=>{
+    const jj = activeJob(); const tt = ptarget(jj, state.pIdx || 0);
+    tt.bargeQty.push({name: "", open: "", close: ""});
+    jj.updatedAt = Date.now(); persist(); renderBargeQty(jj);
+    const ins = box.querySelectorAll('input[data-bqk="name"]'); if(ins.length) ins[ins.length - 1].focus();
+  };
+  document.getElementById("bqClear").onclick = ()=>{
+    if(!confirm("Remove the per-barge list? The arrival and departure totals stay as they are.")) return;
+    const jj = activeJob(); const tt = ptarget(jj, state.pIdx || 0);
+    tt.bargeQty = [];
+    jj.updatedAt = Date.now(); persist(); renderBargeQty(jj);
+  };
+}
+/* after a list edit: new totals into vArr / vDpt, recalc, and redraw (rerender=false keeps focus while typing) */
+function bargeChanged(j, rerender){
+  const idx = state.pIdx || 0;
+  applyBargeTotals(j, idx);
+  const t = ptarget(j, idx);
+  ["vArr","vDpt"].forEach(k => { const el = document.querySelector('#secVol [data-k="' + k + '"]'); if(el && document.activeElement !== el) el.value = t[k] || ""; });
+  j.updatedAt = Date.now(); persist();
+  refreshCalcs(); syncRateQty(j, idx);
+  if(rerender) renderBargeQty(j);
+  else {
+    const rows = t.bargeQty || [];
+    const box = document.getElementById("bargeQtyBox");
+    rows.forEach((r, i) => {
+      const a = pNum(r.open), b = pNum(r.close);
+      const c = box.querySelector('[data-bqd="' + i + '"]');
+      if(c) c.innerHTML = (a == null || b == null) ? "&mdash;" : fmtN(Math.abs(a - b));
+    });
+    const so = bqSum(rows, "open"), sc = bqSum(rows, "close");
+    const set = (id, v)=>{ const el = document.getElementById(id); if(el) el.innerHTML = v == null ? "&mdash;" : fmtN(v); };
+    set("bqTo", so); set("bqTc", sc); set("bqTd", (so == null || sc == null) ? null : Math.abs(so - sc));
+    ["vArr","vDpt"].forEach(k => {
+      const el = document.querySelector('#secVol [data-k="' + k + '"]');
+      if(el) el.readOnly = bqSum(rows, k === "vArr" ? "open" : "close") != null;
+    });
+  }
+}
+document.getElementById("bargeQtyBox").addEventListener("input", (e)=>{
+  const ds = e.target.dataset || {};
+  if(ds.bqi == null) return;
+  const j = activeJob(); if(!j) return;
+  const r = (ptarget(j, state.pIdx || 0).bargeQty || [])[+ds.bqi]; if(!r) return;
+  r[ds.bqk] = e.target.value;
+  if(ds.bqk === "name"){ j.updatedAt = Date.now(); persist(); return; }
+  bargeChanged(j, false);
+});
+document.getElementById("bargeQtyBox").addEventListener("change", (e)=>{
+  const ds = e.target.dataset || {};
+  if(ds.bqi == null || ds.bqk === "name") return;
+  const j = activeJob(); if(!j) return;
+  const r = (ptarget(j, state.pIdx || 0).bargeQty || [])[+ds.bqi]; if(!r) return;
+  const n = pNum(e.target.value);
+  if(n != null){ r[ds.bqk] = fmt2(n); e.target.value = r[ds.bqk]; }
+  bargeChanged(j, true);
+});
 function renderParcels(j){
   const box = document.getElementById("secParcels");
   const multi = isMulti(j);
   /* one cargo: Operation / Cargo / S/T stay in Job information. Several: they move here. */
-  ["operation","cargo","sts"].forEach(k => {
+  ["operation","cargo","sts","qtyUnit"].forEach(k => {
     const el = document.querySelector('#secJob [data-k="' + k + '"]');
     if(el) el.closest(".fld").style.display = multi ? "none" : "";
   });
@@ -1906,7 +2097,9 @@ function addParcel(){
   const j = activeJob(); if(!j) return;
   if(!Array.isArray(j.parcels)) j.parcels = [];
   const p = blankParcel();
-  p.operation = String(ptarget(j, parcelCount(j) - 1).operation || "");   /* same move as the last parcel; change if not */
+  const lastP = ptarget(j, parcelCount(j) - 1);
+  p.operation = String(lastP.operation || "");   /* same move and units as the last parcel; change if not */
+  p.qtyUnit = String(lastP.qtyUnit || "");
   j.parcels.push(p);
   state.pIdx = j.parcels.length;
   j.updatedAt = Date.now(); persist();
@@ -1925,6 +2118,7 @@ function removeParcel(idx){
     const p2 = j.parcels.shift();
     PARCEL_KEYS.forEach(k => { j[k] = (p2[k] == null) ? "" : p2[k]; });
     j.pCustomTimes = Array.isArray(p2.pCustomTimes) ? p2.pCustomTimes : [];
+    j.bargeQty = Array.isArray(p2.bargeQty) ? p2.bargeQty : [];
     j.emails.forEach(em => {
       if(Array.isArray(em.parcels)) em.parcels = em.parcels.filter(id => id !== P1_ID).map(id => id === p2.id ? P1_ID : id);
     });
@@ -1951,11 +2145,13 @@ function renderBoatCtl(){
   const el = document.getElementById("boatCtl");
   if(!el) return;
   el.innerHTML =
+    '<button class="btn btn-sm btn-gold" type="button" id="btnImport" title="Fill times and figures from a BV report PDF or pasted text">&#128196;&nbsp; Import report</button>' +
     '<button class="btn btn-sm btn-navy" type="button" id="btnSaveBoat">&#128190; Save Boat</button>' +
     '<button class="btn btn-sm" type="button" id="btnManageBoats">Manage boats (' + boats.length + ')</button>' +
     '<button class="btn btn-sm btn-navy" type="button" id="btnSavePort">&#128190; Save Port</button>' +
     '<button class="btn btn-sm" type="button" id="btnManagePorts">Manage ports (' + ports.length + ')</button>' +
     '<button class="btn btn-sm" type="button" id="btnManageOps">Manage operations (' + ops.length + ')</button>';
+  document.getElementById("btnImport").onclick = openImport;
   document.getElementById("btnManageOps").onclick = ()=>{ renderOpsOverlay(); document.getElementById("opsOverlay").style.display = "block"; };
   document.getElementById("btnSavePort").onclick = ()=>{
     const j = activeJob(); if(!j) return;
@@ -1985,6 +2181,446 @@ function renderBoatCtl(){
   };
   document.getElementById("btnManageBoats").onclick = ()=>{ renderBoatOverlay(); document.getElementById("boatOverlay").style.display = "block"; };
 }
+/* ================= import from a report (V.2.8) =================
+   Reads a BV report PDF (its text layer, with pdf.js loaded on first use) or pasted text: the
+   Time Log events become movement times, the Summary of Figures gives shore / arrival /
+   departure and the per-barge open / close. A review list shows every value next to what the
+   job holds now; nothing changes until Apply. Values go to the parcel being edited. */
+const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let pdfjsReady = null;
+function loadPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!pdfjsReady) pdfjsReady = new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = PDFJS_URL;
+    sc.onload = ()=>{
+      if(!window.pdfjsLib){ pdfjsReady = null; rej(new Error("PDF reader didn't load")); return; }
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      res(window.pdfjsLib);
+    };
+    sc.onerror = ()=>{ pdfjsReady = null; rej(new Error("PDF reader didn't load \u2014 check the internet connection")); };
+    document.head.appendChild(sc);
+  });
+  return pdfjsReady;
+}
+/* PDF bytes -> text, one line per printed line (items grouped by height, read left to right) */
+async function pdfToText(buf){
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({data: buf}).promise;
+  const out = [];
+  for(let pg = 1; pg <= doc.numPages; pg++){
+    const page = await doc.getPage(pg);
+    const tc = await page.getTextContent();
+    const rows = [];
+    tc.items.forEach(it => {
+      if(!it.str || !it.str.trim()) return;
+      const tr = it.transform;
+      if(Math.abs(tr[1]) > 0.01 || Math.abs(tr[2]) > 0.01) return;   /* rotated side labels */
+      const x = tr[4], y = tr[5];
+      let row = rows.find(r => Math.abs(r.y - y) < 2.5);
+      if(!row){ row = {y: y, items: []}; rows.push(row); }
+      row.items.push({x: x, w: it.width || 0, s: it.str});
+    });
+    rows.sort((a, b) => b.y - a.y);
+    rows.forEach(r => {
+      r.items.sort((a, b) => a.x - b.x);
+      let line = "", end = null;
+      r.items.forEach(it => {
+        if(end != null && it.x - end > 1) line += " ";
+        line += it.s; end = it.x + it.w;
+      });
+      out.push(line.replace(/\s+/g, " ").trim());
+    });
+    out.push(PDF_PAGE_BREAK);
+  }
+  return out.join("\n");
+}
+const PDF_PAGE_BREAK = "<<page>>";
+const MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+/* a date-time anywhere in a line ("12-Jun-2026 04:10", "6/12/26 0410", "6/12/2026 04:10") */
+function findDateTime(line){
+  let m = line.match(/(\d{1,2})-([A-Za-z]{3})-(\d{2,4})\s+(\d{1,2}):?(\d{2})\b/), mo, d, y;
+  if(m && MONTHS[m[2].toLowerCase()]){ d = +m[1]; mo = MONTHS[m[2].toLowerCase()]; y = +m[3]; }
+  else {
+    m = line.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s+(\d{1,2}):?(\d{2})\b/);
+    if(!m) return null;
+    mo = +m[1]; d = +m[2]; y = +m[3];
+    if(mo > 12 && d <= 12){ const x = mo; mo = d; d = x; }
+  }
+  const hh = +m[4], mi = +m[5];
+  if(y < 100) y += 2000;
+  if(hh > 23 || mi > 59 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const t = new Date(y, mo - 1, d, hh, mi).getTime();
+  const rest = (line.slice(0, m.index) + " " + line.slice(m.index + m[0].length))
+    .replace(/\s+/g, " ").replace(/^[\s:\-\u2013\u2014]+|[\s:\-\u2013\u2014]+$/g, "").trim();
+  return {t: t, rest: rest};
+}
+function fmtStamp(t){
+  const d = new Date(t);
+  return fmtDateOnly(d) + " " + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+}
+/* event wording -> field (upper-case = decided by position: initial or final) */
+const IMPORT_EVENTS = [
+  [/end of sea passage|\beosp\b/i, "vEosp"],
+  [/anchor aweigh|anchor up\b/i, "vAweigh"],
+  [/anchored|let go anchor|dropped anchor/i, "vAnch"],
+  [/notice of readiness|\bn\.?o\.?r\.?\b.*tender/i, "nort"],
+  [/pilot (on ?board|aboard)|\bpob\b/i, "vPilot"],
+  [/inspector notified/i, "INSPNOT"],
+  [/inspector arrived/i, "INSPARR"],
+  [/inspector (on ?board|aboard)/i, "INSPONB"],
+  [/open(ed|ing)? shore tank|shore tank open/i, "dStOpen"],
+  [/clos(ed|ing)? shore tank|shore tank clos/i, "dStClose"],
+  [/^(?!.*commenc)(?=.*\b(hose|arm)s?\b).*\b(disconnected|unconnected)/i, "hoseOff"],
+  [/commenced line displacement/i, "LDCOMM"],
+  [/^(?!.*commenc).*(hose|arm)s?\b.*\bconnected/i, "hoseOn"],
+  [/commenced (vessel |barge |final |initial )?inspection/i, "COMMINSP"],
+  [/completed (vessel |barge |final |initial )?inspection/i, "COMPINSP"],
+  [/(commenced|commence|started|start) (loading|discharging|discharge|transfer|pumping|operations?|lightering)/i, "comm"],
+  [/(completed|complete|finished) (loading|discharging|discharge|transfer|pumping|operations?|lightering)/i, "comp"],
+  [/suspend/i, "suspend"],
+  [/resum/i, "resumed"],
+  [/(barge|vessel|vsl|tow|ship|bg)(\(s\)|s)? (arrived|arrival)/i, "arr"],
+  [/all fast|docked|berthed|made fast/i, "dk"],
+  [/first line ashore/i, "FIRSTLINE"],
+  [/releas/i, "rlsd"]
+];
+function classifyEvent(text){
+  for(const [re, k] of IMPORT_EVENTS) if(re.test(text)) return k;
+  return null;
+}
+/* Pull the Time Log section(s) out of a full report; pasted text is used as it is */
+function timeLogLines(lines){
+  /* the title can share its line with the Job # ("Job #: X Time Log Report"); the contents-page
+     line "Time Log Report 3" ends in a page number and doesn't count */
+  const isTitle = (l)=> /Time Log Report\s*$/i.test(l);
+  if(!lines.some(isTitle)) return lines;
+  const out = []; let on = false;
+  lines.forEach(l => {
+    if(isTitle(l)){ on = true; return; }
+    if(on && (l === PDF_PAGE_BREAK || /^Date\/Time Date\/Time/i.test(l))){ on = false; return; }
+    if(on) out.push(l);
+  });
+  return out;
+}
+function parseReport(text){
+  const lines = String(text || "").replace(/\r/g, "").replace(/\u00a0/g, " ").split("\n").map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const res = {times: {}, sts: "", unmatched: [], barges: [], vArr: null, vDpt: null, vShore: null, vef: null, jobNo: "", cargo: "", operation: ""};
+  /* ---- time log ---- */
+  const evs = [];
+  timeLogLines(lines).forEach(l => {
+    const dt = findDateTime(l);
+    if(!dt || !dt.rest) return;
+    const k = classifyEvent(dt.rest);
+    /* delay tables put stop and resume on one line: "03:18 ... 12:48 Suspended loading due to ... 0-09:30" */
+    const dt2 = findDateTime(dt.rest);
+    if(k === "suspend" && dt2){
+      const why = dt2.rest.replace(/\s+\d+-\d{2}:\d{2}$/, "");
+      evs.push({k: "suspend", t: dt.t, text: why}, {k: "resumed", t: dt2.t, text: why});
+      return;
+    }
+    if(k) evs.push({k: k, t: dt.t, text: dt.rest});
+    else res.unmatched.push({t: dt.t, text: dt.rest});
+  });
+  evs.sort((a, b) => a.t - b.t);
+  /* no "Commenced loading / discharging" line: pumping began with the line displacement */
+  if(!evs.some(e => e.k === "comm")){ const ld = evs.find(e => e.k === "LDCOMM"); if(ld) ld.k = "comm"; }
+  evs.forEach(e => { if(e.k === "LDCOMM"){ e.k = null; res.unmatched.push({t: e.t, text: e.text}); } });
+  const commE = evs.find(e => e.k === "comm");
+  const opStart = commE ? commE.t : null;
+  const compEs = evs.filter(e => e.k === "comp");
+  const opEnd = compEs.length ? compEs[compEs.length - 1].t : null;
+  /* finishing events and the final-inspection ones take the last match; the rest the first */
+  const LAST = new Set(["comp", "hoseOff", "dStClose", "rlsd", "dInspNot2", "dInspArr2", "vInspOnb2", "dCommF", "dCompF"]);
+  const set = (k, e)=>{
+    if(!res.times[k] || LAST.has(k)) res.times[k] = {v: fmtStamp(e.t), t: e.t, src: e.text};
+  };
+  const isFinal = (t)=> opStart != null ? t >= opStart : (opEnd != null && t >= opEnd);
+  evs.forEach(e => {
+    switch(e.k){
+      case "INSPNOT":  set(isFinal(e.t) ? "dInspNot2" : "dInspNot", e); break;
+      case "INSPARR":  set(isFinal(e.t) ? "dInspArr2" : "dInspArr", e); break;
+      case "INSPONB":  set(isFinal(e.t) ? "vInspOnb2" : "vInspOnb", e); break;
+      case "COMMINSP": set(isFinal(e.t) ? "dCommF" : "dCommInsp", e); break;
+      case "COMPINSP": set(isFinal(e.t) ? "dCompF" : "dCompInsp", e); break;
+      case "FIRSTLINE": case null: break;
+      case "resumed": if(res.times.suspend && e.t >= res.times.suspend.t) set("resumed", e); break;
+      default: set(e.k, e);
+    }
+  });
+  if(!res.times.dk){ const fl = evs.find(e => e.k === "FIRSTLINE"); if(fl) set("dk", fl); }
+  /* shore tanks named on the opening gauge lines: "Gauged open shore tank S/T 101-2" */
+  const tanks = uniqText(evs.filter(e => e.k === "dStOpen").map(e => { const m = e.text.match(/shore tank\s+(?:S\/?T\.?\s*#?\s*)?([A-Z0-9][\w\-.]*)/i); return m ? m[1] : ""; }));
+  res.sts = tanks.join(" / ");
+  /* ---- Summary of Figures ---- */
+  const num = (x)=> parseFloat(String(x).replace(/,/g, ""));
+  const N = "(-?[\\d,]+\\.\\d+)";
+  const vi = lines.findIndex(l => /^Vessel TCV Arrival TCV Departure/i.test(l));
+  if(vi > -1){
+    const rowRe = new RegExp("^(.+?)\\s+" + N + "\\s+" + N + "\\s+" + N + "\\s+" + N + "\\s+" + N + "\\s+(\\d\\.\\d{3,5})\\s+" + N + "$");
+    for(let i = vi + 1; i < Math.min(lines.length, vi + 60); i++){
+      const tm = lines[i].match(/^TOTALS:\s+(-?[\d,]+\.\d+)\s+(-?[\d,]+\.\d+)/i);
+      if(tm){ res.vArr = num(tm[1]); res.vDpt = num(tm[2]); break; }
+      const m = lines[i].match(rowRe);
+      if(m) res.barges.push({name: m[1].trim(), open: num(m[2]), close: num(m[3]), vef: m[7]});
+    }
+    const vefs = uniqText(res.barges.map(b => b.vef));
+    if(vefs.length === 1 && Math.abs(num(vefs[0]) - 1) > 0.00001) res.vef = vefs[0];
+  }
+  const si = lines.findIndex(l => /^Tank \/ Adj\b/i.test(l));
+  if(si > -1){
+    for(let i = si + 1; i < Math.min(lines.length, si + 80); i++){
+      if(/^Vessel\(s\)/i.test(lines[i])) break;
+      const tm = lines[i].match(/^TOTALS:\s+(-?[\d,]+\.\d+)/i);
+      if(tm){ res.vShore = num(tm[1]); break; }
+    }
+  }
+  /* ---- header ---- */
+  let m;
+  for(const l of lines){
+    if(!res.jobNo && (m = l.match(/Job\s*#\s*:?\s*([A-Z]{3,6}-\d{2}-\d{3,6})/i))) res.jobNo = m[1].toUpperCase();
+    if(!res.cargo && (m = l.match(/^Product\(s\)\s*:\s*(.+)$/i))) res.cargo = m[1].trim();
+    if(!res.operation && (m = l.match(/Cargo Operation\s*:\s*(\w+)/i))){
+      const o = m[1].toLowerCase();
+      res.operation = /^load/.test(o) ? "LOAD" : /^disch/.test(o) ? "DISCH" : /^(xfer|transfer|lighter)/.test(o) ? "XFER" : "";
+    }
+  }
+  return res;
+}
+/* ---- the overlay ---- */
+function openImport(){
+  if(!activeJob()) return;
+  document.getElementById("impStart").style.display = "";
+  document.getElementById("impReview").style.display = "none";
+  document.getElementById("impReview").innerHTML = "";
+  document.getElementById("impText").value = "";
+  const j = activeJob();
+  document.getElementById("impTag").textContent = isMulti(j) ? "into " + parcelName(j, state.pIdx || 0) : "";
+  document.getElementById("importOverlay").style.display = "block";
+}
+function closeImport(){ document.getElementById("importOverlay").style.display = "none"; state._imp = null; }
+document.getElementById("impCloseTop").onclick = closeImport;
+document.getElementById("impPick").onclick = ()=> document.getElementById("impFile").click();
+document.getElementById("impFile").addEventListener("change", (e)=>{
+  const f = e.target.files[0]; e.target.value = "";
+  if(f) importPdfFile(f);
+});
+(function(){
+  const dz = document.getElementById("impDrop");
+  ["dragenter","dragover"].forEach(ev => dz.addEventListener(ev, (e)=>{ e.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => dz.addEventListener(ev, ()=> dz.classList.remove("over")));
+  dz.addEventListener("drop", (e)=>{
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) importPdfFile(f);
+  });
+  /* a PDF dropped anywhere on the overlay (not just the box) shouldn't open in the browser */
+  const ov = document.getElementById("importOverlay");
+  ov.addEventListener("dragover", (e)=> e.preventDefault());
+  ov.addEventListener("drop", (e)=>{ e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if(f) importPdfFile(f); });
+})();
+document.getElementById("impRead").onclick = ()=>{
+  const t = document.getElementById("impText").value;
+  if(!t.trim()){ toast("Paste some text first"); return; }
+  showImportReview(parseReport(t), "pasted text");
+};
+async function importPdfFile(f){
+  if(!/\.pdf$/i.test(f.name) && f.type !== "application/pdf"){ toast("That isn't a PDF"); return; }
+  toast("Reading " + f.name + "\u2026");
+  try{
+    const text = await pdfToText(await f.arrayBuffer());
+    if(!text.replace(/\s/g, "").length){ toast("No text in that PDF \u2014 it may be a scanned image"); return; }
+    showImportReview(parseReport(text), f.name);
+  } catch(err){ toast("Couldn't read the PDF: " + (err && err.message ? err.message : err)); }
+}
+/* review list: each found value next to the current one; empty fields ticked */
+function showImportReview(res, srcName){
+  const j = activeJob(); if(!j) return;
+  const idx = state.pIdx || 0;
+  const cur = (k)=> String((PARCEL_KEYSET.has(k) ? ptarget(j, idx) : j)[k] || "").trim();
+  const items = [];
+  let same = 0;
+  const add = (grp, k, label, val, src)=>{
+    if(val == null || String(val).trim() === "") return;
+    const c = cur(k);
+    if(c === String(val).trim() || (pNum(c) != null && pNum(c) === pNum(val) && /^[\d,.\-]+$/.test(String(val)))){ same++; return; }
+    items.push({grp: grp, k: k, label: label, val: String(val), cur: c, on: !c, src: src || ""});
+  };
+  if(res.jobNo) add("Job", "jobNo", "BV Job#", res.jobNo);
+  if(res.operation) add("Job", "operation", "Operation", res.operation);
+  if(res.cargo) add("Job", "cargo", "Cargo", res.cargo);
+  if(res.sts) add("Job", "sts", "S/T(s)", res.sts);
+  MOVE_TIMES.forEach(f => { const x = res.times[f.k]; if(x) add("Movement times", f.k, f.l, x.v, x.src); });
+  if(res.vShore != null) add("Figures", "vShore", "Shore figure", fmt2(res.vShore));
+  if(res.vArr != null) add("Figures", "vArr", "Vsl/Bg arrival", fmt2(res.vArr));
+  if(res.vDpt != null) add("Figures", "vDpt", "Vsl/Bg departure", fmt2(res.vDpt));
+  if(res.vef) add("Figures", "vef", "VEF", res.vef);
+  if(res.barges.length > 1){
+    const curRows = ptarget(j, idx).bargeQty || [];
+    items.push({grp: "Figures", k: "bargeQty", label: "Per-barge figures",
+      val: res.barges.map(b => b.name + ":  " + fmt2(b.open) + " \u2192 " + fmt2(b.close)).join("\n"),
+      cur: curRows.length ? curRows.length + " barge" + (curRows.length > 1 ? "s" : "") + " entered" : "", on: !curRows.length,
+      rows: res.barges.map(b => ({name: b.name, open: fmt2(b.open), close: fmt2(b.close)}))});
+  }
+  state._imp = {items: items, unmatched: res.unmatched};
+  const box = document.getElementById("impReview");
+  if(!items.length && !res.unmatched.length){
+    box.innerHTML = '<div class="empty" style="padding:24px 8px;">Nothing new found in ' + esc(srcName) + (same ? " \u2014 " + same + " value" + (same > 1 ? "s" : "") + " already match the job." : ".") +
+      '</div><div style="display:flex;"><button class="btn btn-sm" type="button" id="impBack">&#8249; Back</button></div>';
+  } else {
+    let h = '<p class="hintline" style="margin-top:0;">From <b>' + esc(srcName) + "</b>" + (isMulti(j) ? " into <b>" + esc(parcelName(j, idx)) + "</b> (and the shared vessel times)" : "") +
+      ". Empty fields are ticked; tick any you want to replace." + (same ? " " + same + " value" + (same > 1 ? "s" : "") + " already match." : "") + "</p>" +
+      '<table class="imptbl"><tr><th></th><th>Field</th><th>From the report</th><th>Now in the job</th></tr>';
+    let lastG = "";
+    items.forEach((it, i) => {
+      if(it.grp !== lastG){ h += '<tr class="grp"><td colspan="4">' + esc(it.grp) + "</td></tr>"; lastG = it.grp; }
+      h += '<tr><td class="cb"><input type="checkbox" data-imp="' + i + '"' + (it.on ? " checked" : "") + "></td>" +
+        "<td>" + esc(it.label) + (it.src ? '<span class="impsrc">' + esc(it.src) + "</span>" : "") + "</td>" +
+        '<td class="nv">' + esc(it.val) + '</td><td class="cv">' + (it.cur ? esc(it.cur) : "&mdash;") + "</td></tr>";
+    });
+    if(res.unmatched.length){
+      const opts = '<option value="">skip</option>' + MOVE_TIMES.map(f => '<option value="' + f.k + '">' + esc(f.l) + "</option>").join("") +
+        '<option value="#ct">Custom time</option>';
+      h += '<tr class="grp"><td colspan="4">Other lines with a time (' + res.unmatched.length + ") &mdash; pick where any should go</td></tr>";
+      res.unmatched.forEach((u, i) => {
+        h += '<tr><td class="cb"></td><td>' + esc(u.text) + '</td><td class="nv">' + esc(fmtStamp(u.t)) + '</td><td><select data-impu="' + i + '">' + opts + "</select></td></tr>";
+      });
+    }
+    h += "</table>" +
+      '<div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;"><button class="btn btn-sm" type="button" id="impBack">&#8249; Back</button>' +
+      '<button class="btn btn-sm btn-navy" type="button" id="impApply" style="margin-left:auto;">Apply ticked values</button></div>';
+    box.innerHTML = h;
+    document.getElementById("impApply").onclick = applyImport;
+  }
+  document.getElementById("impBack").onclick = ()=>{ box.style.display = "none"; document.getElementById("impStart").style.display = ""; };
+  document.getElementById("impStart").style.display = "none";
+  box.style.display = "";
+}
+function applyImport(){
+  const j = activeJob(); const imp = state._imp;
+  if(!j || !imp) return;
+  const idx = state.pIdx || 0;
+  const tgt = (k)=> PARCEL_KEYSET.has(k) ? ptarget(j, idx) : j;
+  let n = 0, vsl = false;
+  const VSL = new Set(MOVE_TIMES.filter(f => f.vsl).map(f => f.k));
+  document.querySelectorAll("#impReview [data-imp]").forEach(cb => {
+    if(!cb.checked) return;
+    const it = imp.items[+cb.dataset.imp]; if(!it) return;
+    if(it.k === "bargeQty"){
+      ptarget(j, idx).bargeQty = it.rows.map(r => Object.assign({}, r));
+      if(j.incBargeQty == null) j.incBargeQty = true;
+    } else {
+      tgt(it.k)[it.k] = it.val;
+      if(VSL.has(it.k)) vsl = true;
+    }
+    n++;
+  });
+  document.querySelectorAll("#impReview [data-impu]").forEach(sel => {
+    const u = imp.unmatched[+sel.dataset.impu]; if(!u || !sel.value) return;
+    if(sel.value === "#ct"){ customList(j, isMulti(j) ? "p" : "").push({label: u.text.slice(0, 60), value: fmtStamp(u.t)}); }
+    else { tgt(sel.value)[sel.value] = fmtStamp(u.t); if(VSL.has(sel.value)) vsl = true; }
+    n++;
+  });
+  if(!n){ toast("Nothing ticked \u2014 nothing changed"); return; }
+  if(vsl) j.vslTimes = true;
+  if((ptarget(j, idx).bargeQty || []).length) applyBargeTotals(j, idx);   /* per-barge rows own arrival / departure */
+  j.updatedAt = Date.now(); persist();
+  syncRateTimes(j, idx); syncRateQty(j, idx);
+  closeImport();
+  renderEditor();
+  const moved = autoStatus(j);
+  toast(n + " value" + (n > 1 ? "s" : "") + " imported" + (moved ? " \u2014 status now " + j.status : ""));
+}
+/* ---------- quick phrases ---------- */
+function phraseLabel(t){ return String(t || "").replace(/\s+/g, " ").trim(); }
+function commentsBox(){ return document.querySelector('#secComments textarea[data-k="comments"]'); }
+function renderPhraseChips(){
+  const box = document.getElementById("phraseChips"); if(!box) return;
+  box.innerHTML = phrases.map((p,i) =>
+    '<button type="button" class="phr" data-phr="' + i + '" title="' + esc(p.text) + '">' + esc(phraseLabel(p.text)) + "</button>"
+  ).join("") +
+    '<button type="button" class="phr phr-act" id="phrSave" title="Save the text you have selected in Operational Comments, or type a new one">&#43; Save phrase</button>' +
+    (phrases.length ? '<button type="button" class="phr phr-act" id="phrEdit">Edit phrases</button>' : "");
+  /* keep the comments box's focus and selection when a chip is pressed */
+  box.querySelectorAll("button").forEach(b => b.addEventListener("mousedown", e => e.preventDefault()));
+  box.querySelectorAll("[data-phr]").forEach(b => b.onclick = ()=>{
+    const p = phrases[+b.dataset.phr]; if(p) insertPhrase(p.text);
+  });
+  document.getElementById("phrSave").onclick = savePhraseFromComments;
+  const ed = document.getElementById("phrEdit");
+  if(ed) ed.onclick = ()=>{ renderPhraseOverlay(); document.getElementById("phraseOverlay").style.display = "block"; };
+}
+/* Puts the phrase on its own line: at the cursor once the box has been used, else at the end. */
+function insertPhrase(text){
+  const ta = commentsBox(); if(!ta || !activeJob()) return;
+  const v = ta.value;
+  const touched = ta.dataset.touched === "1" || document.activeElement === ta;
+  const a = touched ? ta.selectionStart : v.length, b = touched ? ta.selectionEnd : v.length;
+  const before = v.slice(0, a), after = v.slice(b);
+  const pre = (before && !before.endsWith("\n")) ? "\n" : "";
+  const post = (after && !after.startsWith("\n")) ? "\n" : "";
+  ta.value = before + pre + text + post + after;
+  const caret = before.length + pre.length + text.length;
+  ta.setSelectionRange(caret, caret);
+  ta.dataset.touched = "1";
+  ta.dispatchEvent(new Event("input", {bubbles:true}));   /* saves + resizes like typing */
+}
+function savePhraseFromComments(){
+  const ta = commentsBox();
+  let text = ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd).trim() : "";   /* the selected text, if any */
+  if(!text){
+    const v = prompt("New quick phrase (tip: select text in Operational Comments first to save it directly):", "");
+    if(v == null) return;
+    text = v.trim();
+  }
+  if(!text){ toast("Phrase not saved \u2014 it was empty"); return; }
+  if(phrases.some(p => String(p.text || "").trim() === text)){ toast("That phrase is already saved"); return; }
+  phrases.push({id: uid(), text: text});
+  persistPhrases(); renderPhraseChips();
+  toast("Phrase saved: " + phraseLabel(text).slice(0, 60));
+}
+function renderPhraseOverlay(){
+  document.getElementById("phraseCount").textContent = phrases.length + " saved";
+  const box = document.getElementById("phraseEditList");
+  box.innerHTML = phrases.length ? phrases.map((p,i) =>
+    '<div class="clirow"><div class="cr-h" style="margin-bottom:0; align-items:flex-start;">' +
+      '<textarea rows="1" data-phi="' + i + '" placeholder="Phrase text&hellip;">' + esc(p.text) + "</textarea>" +
+      '<button class="sbtn" type="button" data-phup="' + i + '" title="Move up"' + (i ? "" : " disabled") + ">&#8593;</button>" +
+      '<button class="sbtn del" type="button" data-phdel="' + i + '" title="Delete">&#215;</button>' +
+    "</div></div>"
+  ).join("") : '<div class="empty">No phrases yet. Press &#43; Add phrase, or select text in Operational Comments and press &#43; Save phrase.</div>';
+  box.querySelectorAll("textarea").forEach(autosize);
+  box.querySelectorAll("[data-phup]").forEach(b => b.onclick = ()=>{
+    const i = +b.dataset.phup; if(i < 1) return;
+    const t = phrases[i]; phrases[i] = phrases[i-1]; phrases[i-1] = t;
+    persistPhrases(); renderPhraseOverlay(); renderPhraseChips();
+  });
+  box.querySelectorAll("[data-phdel]").forEach(b => b.onclick = ()=>{
+    const i = +b.dataset.phdel; const p = phrases[i]; if(!p) return;
+    if(!confirm("Delete this phrase?\n\n" + phraseLabel(p.text).slice(0, 80))) return;
+    phrases.splice(i, 1); persistPhrases(); renderPhraseOverlay(); renderPhraseChips();
+  });
+}
+document.getElementById("phraseEditList").addEventListener("input", (e)=>{ if(e.target.tagName === "TEXTAREA") autosize(e.target); });
+document.getElementById("phraseEditList").addEventListener("change", (e)=>{
+  const i = e.target.dataset ? e.target.dataset.phi : null;
+  if(i == null || !phrases[+i]) return;
+  const t = e.target.value.trim();
+  if(!t){ e.target.value = phrases[+i].text; toast("A phrase can't be empty \u2014 use \u00d7 to delete it"); return; }
+  phrases[+i].text = t;
+  persistPhrases(); renderPhraseChips();
+});
+document.getElementById("phraseAdd").onclick = ()=>{
+  const v = prompt("New quick phrase:", "");
+  if(v == null) return;
+  const text = v.trim();
+  if(!text){ toast("Phrase not saved \u2014 it was empty"); return; }
+  if(phrases.some(p => String(p.text || "").trim() === text)){ toast("That phrase is already saved"); return; }
+  phrases.push({id: uid(), text: text});
+  persistPhrases(); renderPhraseOverlay(); renderPhraseChips();
+};
+document.getElementById("phraseClose").onclick = document.getElementById("phraseCloseTop").onclick = ()=>{ document.getElementById("phraseOverlay").style.display = "none"; };
 function renderClientOverlay(){
   document.getElementById("clientCount").textContent = clients.length + " saved";
   const box = document.getElementById("clientEditList");
@@ -2250,12 +2886,23 @@ function renderTimes(j){
     renderTimes(jj);
   };
 }
+/* Outlook can't be searched from here (no search link; mailbox access needs an IT-approved
+   sign-in), so copy the REF#: Ctrl+E (or the search box) in Outlook, paste, Reply all. */
+function findThread(em){
+  const ref = normRef((em && em.ref) || "");
+  if(!ref){ toast("Add the Customer Reference# to this email first"); return; }
+  const done = ()=> toast("Copied \u201c" + ref + "\u201d \u2014 paste it into Outlook search (Ctrl+E), open the latest email, Reply all");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ref).then(done).catch(()=>{ fallbackCopy(ref); done(); });
+  } else { fallbackCopy(ref); done(); }
+}
 function renderEmails(){
   const j = activeJob(); if(!j) return;
   const box = document.getElementById("secEmails");
   box.innerHTML = j.emails.map((em,i) =>
     '<div class="emailblk">' +
       '<div class="eb-h"><span class="eb-t">Email ' + (i+1) + "</span>" +
+        '<button class="btn btn-sm eb-find" type="button" data-efind="' + i + '" title="Copies this email\u2019s REF# so you can paste it into Outlook search and reply in the thread">&#128269;&nbsp; Find thread</button>' +
         (j.emails.length > 1 ? '<button class="eb-del" type="button" data-edel="' + i + '" title="Remove email">&#215;</button>' : "") +
       "</div>" +
       (isMulti(j) ? (()=>{
@@ -2283,6 +2930,7 @@ function renderEmails(){
       '<input data-ei="' + i + '" data-ek="relay" value="' + esc(em.relay || "") + '" placeholder="*BV* — added in front of the subject"></div>' +
     "</div>"
   ).join("");
+  box.querySelectorAll("[data-efind]").forEach(b => b.onclick = ()=> findThread(activeJob().emails[+b.dataset.efind]));
   box.querySelectorAll("[data-csave]").forEach(b => b.onclick = ()=>{
     const em = j.emails[+b.dataset.csave];
     const to = String(em.to||"").trim(), cc = String(em.cc||"").trim();
@@ -2339,7 +2987,7 @@ document.getElementById("btnAddEmail").onclick = ()=>{
 };
 document.getElementById("view-edit").addEventListener("input", (e)=>{
   const j = activeJob(); if(!j) return;
-  if(e.target.classList && e.target.classList.contains("grow")) autosize(e.target);
+  if(e.target.classList && (e.target.classList.contains("grow") || e.target.classList.contains("fit"))) autosize(e.target);
   const ds = e.target.dataset || {};
   if(ds.ei != null && ds.ek){
     j.emails[+ds.ei][ds.ek] = e.target.value;
@@ -2447,6 +3095,7 @@ document.getElementById("view-edit").addEventListener("change", (e)=>{
       }
     }
     if(k === "comm" || k === "comp") syncRateTimes(j);
+    if(STATUS_TIME_KEYS.has(k)) autoStatus(j);
     return;
   }
   if(!k || !(k in FMT_DP)) return;
@@ -2495,7 +3144,7 @@ function refreshCalcs(){
   const wc = !!v.vef;
   const vrow = (label, a, w)=> "<tr><td>" + label + "</td><td>" + a + "</td>" + (wc ? "<td>" + w + "</td>" : "") + "</tr>";
   document.getElementById("volCalc").innerHTML = "<table>" +
-    "<tr><th></th><th>Figures</th>" + (wc ? "<th>w/VEF (" + fmtN(v.vef,4) + ")</th>" : "") + "</tr>" +
+    "<tr><th></th><th>Figures" + (String(j.qtyUnit || "").trim() ? " (" + esc(String(j.qtyUnit).trim()) + ")" : "") + "</th>" + (wc ? "<th>w/VEF (" + fmtN(v.vef,4) + ")</th>" : "") + "</tr>" +
     vrow("Shore Figure", shoreCalcDisp, shoreCalcDisp) +
     vrow("Vsl/Bg Arrival", fmtN(v.arr), fmtN(v.arr)) +
     vrow("Vsl/Bg Departure", fmtN(v.dpt), fmtN(v.dpt)) +
@@ -2505,7 +3154,7 @@ function refreshCalcs(){
     "</table>";
   const e1 = computeEtf1(j);
   document.getElementById("etf1Calc").innerHTML = e1 ? "<table>" +
-    "<tr><td>Qty left</td><td>" + fmtN(e1.left) + "</td></tr>" +
+    "<tr><td>Qty left</td><td>" + fmtN(e1.left) + qu(j) + "</td></tr>" +
     "<tr><td>Hours</td><td>" + fmtN(e1.hours) + "</td></tr>" +
     "<tr><td>Days</td><td>" + fmtN(e1.days,3) + "</td></tr>" +
     '<tr><td>ETF</td><td class="big">' + (e1.etf?fmtDT(e1.etf):"set 'as of' date") + "</td></tr></table>"
@@ -2519,7 +3168,7 @@ function refreshCalcs(){
   const r = computeRate(j);
   document.getElementById("rateCalc").innerHTML = r ? "<table>" +
     "<tr><td>Hours</td><td>" + fmtN(r.hours) + "</td></tr>" +
-    '<tr><td>Calculated rate / hr</td><td class="big">' + fmtN(r.rate) + "</td></tr></table>"
+    '<tr><td>Calculated rate / hr</td><td class="big">' + fmtN(r.rate) + qu(j) + "</td></tr></table>"
     : '<span style="color:var(--hint)">Enter comm, comp &amp; quantity to calculate.</span>';
 }
 document.getElementById("btnDup").onclick = ()=>{
@@ -2560,7 +3209,9 @@ const TOGGLES = [
 function renderPreview(){
   const j = activeJob(); if(!j) return;
   if(j.incVslLbl === undefined) j.incVslLbl = true;   /* older jobs: labels on */
-  document.getElementById("prevToggles").innerHTML = TOGGLES.map(t =>
+  const hasBq = Array.from({length: parcelCount(j)}, (_, i) => ptarget(j, i)).some(t => Array.isArray(t.bargeQty) && t.bargeQty.length);
+  const toggles = hasBq ? TOGGLES.slice(0, 2).concat([{k:"incBargeQty", l:"Per-barge figures"}], TOGGLES.slice(2)) : TOGGLES;
+  document.getElementById("prevToggles").innerHTML = toggles.map(t =>
     '<label class="toggle' + (j[t.k]?" on":"") + '"><input type="checkbox" data-t="' + t.k + '"' + (j[t.k]?" checked":"") + ">" + t.l + "</label>"
   ).join("");
   document.querySelectorAll("#prevToggles input").forEach(cb => cb.onchange = ()=>{
@@ -2580,6 +3231,11 @@ function renderPreview(){
   } else {
     pick.style.display = "none"; pick.innerHTML = "";
   }
+  const tr = document.getElementById("threadRow");
+  const sref = normRef(selEmail(j).ref || "");
+  tr.innerHTML = '<button class="btn btn-sm" type="button" id="pvFind">&#128269;&nbsp; Find thread' + (sref ? ": " + esc(sref) : "") + "</button>" +
+    '<span class="lblhint" style="align-self:center;">copies the REF# for Outlook search</span>';
+  document.getElementById("pvFind").onclick = ()=> findThread(selEmail(activeJob()));
   const sel = emailParcels(j, selEmail(j));
   document.getElementById("docNode").innerHTML = docHTML(j, sel);
   document.getElementById("imgOut").innerHTML = "";
@@ -2589,10 +3245,10 @@ function renderPreview(){
   document.getElementById("prevHint").innerHTML =
     (isMulti(j) ? "This update covers <b>" + esc(sel.map(i => parcelName(j, i)).join(", ")) + "</b>" +
       (j.emails.length > 1 ? " (set per email in the Email section)" : " &mdash; pick parcels per email in the Email section") + ". " : "") +
-    "<b>Create image</b> renders the update above exactly as shown &mdash; like copying the print range. " +
+    "<b>Create image</b> renders the update above exactly as shown and copies it to your clipboard. " +
     "<b>Open email</b> starts a message with To / CC / Subject filled" +
     (j.emails.length > 1 ? " from the selected email" : "") +
-    "; paste or attach the image, review, send.";
+    "; paste the image in, review, send.";
 }
 function kv(label, value){
   return '<div class="doc-kv"><div class="k">' + (label ? esc(label) : "&nbsp;") + '</div><div class="v">' + (esc(value) || "&mdash;") + "</div></div>";
@@ -2658,14 +3314,27 @@ function docMastHTML(jobNoText, asOf){
     '<div class="dm-asof">' + (asOf ? "Update as of " + esc(asOf) : "") + "</div></div></div>";
 }
 /* volume table; "" when there are no figures */
+/* per-barge table for the image; "" unless the job prints it and the list has figures */
+function docBargeHTML(j){
+  const rows = (Array.isArray(j.bargeQty) ? j.bargeQty : []).filter(r => pNum(r.open) != null || pNum(r.close) != null);
+  if(!j.incBargeQty || !rows.length) return "";
+  const so = bqSum(rows, "open"), sc = bqSum(rows, "close");
+  const cell = (v)=> v == null ? "&mdash;" : fmtN(v);
+  const dif = (a, b)=> (a == null || b == null) ? null : Math.abs(a - b);
+  return '<table class="doc-vol doc-bq"><tr><th>Barge</th><th>Arrival</th><th>Departure</th><th>Difference</th></tr>' +
+    rows.map(r => "<tr><td>" + esc(r.name || "") + "</td><td>" + cell(pNum(r.open)) + "</td><td>" + cell(pNum(r.close)) + "</td><td>" + cell(dif(pNum(r.open), pNum(r.close))) + "</td></tr>").join("") +
+    (rows.length > 1 ? '<tr class="hl"><td>Total</td><td>' + cell(so) + "</td><td>" + cell(sc) + "</td><td>" + cell(dif(so, sc)) + "</td></tr>" : "") +
+    "</table>";
+}
 function docVolHTML(j){
   const v = computeVol(j);
   if(!(v.shore != null || v.arr != null || v.dpt != null || (j.vShore && String(j.vShore).trim()))) return "";
   const shoreDisp = (v.shore != null) ? fmtN(v.shore)
     : ((j.vShore && String(j.vShore).trim()) ? esc(String(j.vShore).trim().toUpperCase()) : "&mdash;");
   const wvefTh = v.vef ? "<th>w/VEF (" + fmtN(v.vef,4) + ")</th>" : "";
-  return '<table class="doc-vol">' +
-    "<tr><th></th><th>Figures</th>" + wvefTh + "</tr>" +
+  const u = String(j.qtyUnit || "").trim();
+  return docBargeHTML(j) + '<table class="doc-vol">' +
+    "<tr><th></th><th>Figures" + (u ? " (" + esc(u) + ")" : "") + "</th>" + wvefTh + "</tr>" +
     '<tr class="hl"><td>Shore Figure</td><td>' + shoreDisp + "</td>" + (v.vef?"<td>"+shoreDisp+"</td>":"") + "</tr>" +
     "<tr><td>Vsl/Bg Arrival</td><td>" + fmtN(v.arr) + "</td>" + (v.vef?"<td>"+fmtN(v.arr)+"</td>":"") + "</tr>" +
     "<tr><td>Vsl/Bg Departure</td><td>" + fmtN(v.dpt) + "</td>" + (v.vef?"<td>"+fmtN(v.dpt)+"</td>":"") + "</tr>" +
@@ -2674,6 +3343,8 @@ function docVolHTML(j){
     '<tr class="hl"><td>% Difference</td><td>' + fmtPct(v.pct) + "</td>" + (v.vef?"<td>"+fmtPct(v.wPct)+"</td>":"") + "</tr>" +
     "</table>";
 }
+/* " BBLS" etc. after a quantity; "" when the job / parcel has no unit set */
+function qu(j){ const u = String((j && j.qtyUnit) || "").trim(); return u ? " " + esc(u) : ""; }
 /* ETF lines; "" when neither calculator has enough to run */
 function docEtfHTML(j){
   const e1 = computeEtf1(j), e2 = computeEtf2(j);
@@ -2683,16 +3354,16 @@ function docEtfHTML(j){
   if(e1){
     h += '<div class="doc-etf"' + (e2 ? ' style="margin-bottom:7px"' : "") + ">" +
       espan("Qty loaded as of", fmtDT(parseDTL(j.e1AsOf))) +
-      espan("Total quantity", fmtN(pNum(j.e1Total))) +
-      espan("Quantity loaded", fmtN(pNum(j.e1Loaded))) +
-      espan("Rate/hr", fmtN(pNum(j.e1Rate))) +
+      espan("Total quantity", fmtN(pNum(j.e1Total)) + qu(j)) +
+      espan("Quantity loaded", fmtN(pNum(j.e1Loaded)) + qu(j)) +
+      espan("Rate/hr", fmtN(pNum(j.e1Rate)) + qu(j)) +
       '<span><span class="k">ETF: </span><b>' + (e1.etf ? fmtDT(e1.etf) : "&mdash;") + "</b></span>" +
     "</div>";
   }
   if(e2){
     h += '<div class="doc-etf">' +
-      espan("Quantity", fmtN(pNum(j.e2Qty))) +
-      espan("Rate/hr", fmtN(pNum(j.e2Rate))) +
+      espan("Quantity", fmtN(pNum(j.e2Qty)) + qu(j)) +
+      espan("Rate/hr", fmtN(pNum(j.e2Rate)) + qu(j)) +
       '<span><span class="k">ETF: </span><b>' + (e2.etf ? fmtDT(e2.etf) : "&mdash;") + "</b></span>" +
     "</div>";
   }
@@ -2704,7 +3375,7 @@ function docRateHTML(j){
   if(!rr || rr.rate == null) return "";
   return '<div class="doc-etf">' +
     '<span><span class="k">Hours: </span><b>' + fmtN(rr.hours) + "</b></span>" +
-    '<span><span class="k">Rate / hr: </span><b>' + fmtN(rr.rate) + "</b></span>" +
+    '<span><span class="k">Rate / hr: </span><b>' + fmtN(rr.rate) + qu(j) + "</b></span>" +
     "</div>";
 }
 /* sel = parcel indexes this update covers (the selected email's parcels).
@@ -2767,7 +3438,7 @@ function docMultiHTML(j, sel){
   });
   return h + docTailHTML(j);
 }
-/* comments, map snapshot and update history: once per update, at the bottom */
+/* comments and map snapshot: once per update, at the bottom */
 function docTailHTML(j){
   let h = "";
   if(j.comments && j.comments.trim()){
@@ -2775,15 +3446,6 @@ function docTailHTML(j){
   }
   if(j.mapImg){
     h += '<div class="doc-sec"><h3>' + DOC_TITLES.position + '</h3><img class="doc-mapimg" src="' + j.mapImg + '" alt="Vessel position map"></div>';
-  }
-  if(j.updateHistory && j.updateHistory.trim()){
-    const hl = updHistLines(j.updateHistory);
-    /* 10 rows per column up to 4 columns (40). Past that, grow rows per column
-       instead of adding columns, since the image width is the hard limit. */
-    let per = 10;
-    if(hl.length > 40) per = Math.max(15, Math.ceil(hl.length / 4));
-    h += '<div class="doc-sec"><h3>' + DOC_TITLES.history + '</h3><div class="doc-hist">' +
-         updHistColsHTML(hl, per, "dh-col") + "</div></div>";
   }
   return h;
 }
@@ -3022,9 +3684,22 @@ async function generateImage(){
   clone.innerHTML = docHTML(j, emailParcels(j, selEmail(j)));
   holder.appendChild(clone);
   document.body.appendChild(holder);
-  try{
+  const render = (async ()=>{
     const canvas = await html2canvas(holder, {scale:IMG_SCALE, backgroundColor:"#ffffff", useCORS:true, logging:false});
-    const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+    return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("PNG encoding failed")), "image/png"));
+  })();
+  /* Copy to the clipboard automatically. The write starts NOW, inside the tap, with the
+     image still rendering: Safari only allows a clipboard write begun in the user's
+     gesture, and Chrome's gesture window can run out during a slow render. ClipboardItem
+     takes a promise of the PNG and waits for it. */
+  let copied = Promise.resolve(false);
+  if(navigator.clipboard && window.ClipboardItem){
+    try{
+      copied = navigator.clipboard.write([new ClipboardItem({"image/png": render})]).then(()=>true, ()=>false);
+    } catch(e){ /* older browser: Copy image button below */ }
+  }
+  try{
+    const blob = await render;
     state.lastImageBlob = blob;
     const url = URL.createObjectURL(blob);
     const canShare = !!(navigator.canShare && navigator.canShare({files:[new File([blob],"u.png",{type:"image/png"})]}));
@@ -3041,8 +3716,9 @@ async function generateImage(){
     const scBtn = document.getElementById("imgShortcut");
     if(scBtn) scBtn.onclick = sendViaShortcut;
     document.getElementById("imgSave").onclick = saveImage;
-    state.histArmed = j.id;
-    toast("Image ready — copy, share or save it, then open your email");
+    toast(await copied
+      ? "Image ready and copied \u2014 paste it into your email (Ctrl+V, or long-press \u2192 Paste)"
+      : "Image ready \u2014 press Copy image, or share / save it");
   } catch(err){
     toast("Image failed: " + (err && err.message ? err.message : err));
   } finally {
@@ -3393,6 +4069,18 @@ function startSync(){
       if(document.getElementById("notesPanel").style.display === "block") renderNotes();
     }
   }, ()=>{});
+  const phrRef = fb.db.collection("users").doc(fb.uid).collection("meta").doc("phrases");
+  if(fb.unsubPhrases) fb.unsubPhrases();
+  fb.unsubPhrases = phrRef.onSnapshot(d => {
+    const dat = d.data();
+    if(dat && (dat.updatedAt || 0) > phrasesUpdatedAt){
+      phrases = dat.list || [];
+      phrasesUpdatedAt = dat.updatedAt;
+      persistPhrasesLocal();
+      renderPhraseChips();
+      if(document.getElementById("phraseOverlay").style.display === "block") renderPhraseOverlay();
+    }
+  }, ()=>{});
   fb.on = true; setSyncDot("on");
   schedulePush();
 }
@@ -3441,7 +4129,8 @@ document.getElementById("syncOff").onclick = ()=>{
   if(fb.unsubClients) fb.unsubClients();
   if(fb.unsubPorts) fb.unsubPorts();
   if(fb.unsubOps) fb.unsubOps();
-  fb.on = false; fb.unsub = null; fb.unsubBoats = null; fb.unsubNotes = null; fb.unsubClients = null; fb.unsubPorts = null; fb.unsubOps = null;
+  if(fb.unsubPhrases) fb.unsubPhrases();
+  fb.on = false; fb.unsub = null; fb.unsubBoats = null; fb.unsubNotes = null; fb.unsubClients = null; fb.unsubPorts = null; fb.unsubOps = null; fb.unsubPhrases = null;
   try{ if(typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) firebase.auth().signOut(); }catch(e){}
   localStorage.removeItem(SYNC_CFG_KEY);
   fb.viewOnly = false;
@@ -3508,19 +4197,29 @@ const HELP_USING = `
 <ul>
 <li><b>Open a job:</b> tap anywhere on its row.</li>
 <li><b>Change status without opening:</b> tap the colored status chip on the right of the row and pick from the list. The board re-sorts by status number immediately.</li>
+<li><b>Automatic status:</b> the status moves by itself when you fill the times. Commenced (or Hose connected) on a job still at Pending or Incoming sets <b>0.0 Working</b>; Completed (or Hose disconnected) sets <b>2.0 Completed</b> &mdash; on a multi-parcel job only once every parcel is done. A toast says when it changes. A job already at 2.0 Completed or later is never changed, and you can still pick any status by hand.</li>
 <li><b>New job:</b> the navy button at the top, above the search box. New jobs start at status 1.1 Pending.</li>
 <li><b>Search:</b> type any part of a job#, boat, barge, cargo, or port.</li>
 <li><b>Last update tracking:</b> pressing Open email (or Mail via Shortcut) stamps the job; the Job Information title shows "Last Update Sent" — tap it to edit or set the stamp manually, e.g. when an update went out through regular Outlook instead of the tool (with a pulsing &#9888; OVERDUE prefix past 16 hours) and each board row shows how long ago — green when fresh, amber past 12 hours, red and pulsing past 16. Overdue jobs also get a pulsing red dot on their timeline card. The clock stops once a job reaches 2.0 Completed or later.</li>
-<li><b>Schedule timeline:</b> under the search box — every job with an ETA appears as a status-colored card placed on a horizontal time grid (dates across the top, midnight/noon marks below) at its ETA; each card is sized to fit its own text and jobs stack down the board. Ten jobs show at once; beyond that the board scrolls vertically. The red line is now. Weekends are shaded; the Today button in its header jumps the view back to today. Tap a card to open the job. On the phone the timeline sits behind the Timeline button.</li>
+<li><b>Schedule timeline:</b> under the search box — every job with an ETA appears as a status-colored card placed on a horizontal time grid (dates across the top, midnight/noon marks below) at its ETA; each card shows the boat and barges, then operation and cargo, Job# and ETA, is sized to fit its own text, and jobs stack down the board. Ten jobs show at once; beyond that the board scrolls vertically. The red line is now. Weekends are shaded; the Today button in its header jumps the view back to today. Tap a card to open the job. On the phone the timeline sits behind the Timeline button.</li>
 <li><b>Delete all completed:</b> when any job sits at 8.0 Job Completed, a red button appears under the list — one confirm deletes them all. Export a backup first (menu &#8942;) if you want to keep records.</li>
 </ul>
 <h3>2. Job Information section</h3>
-<p>Fill BV Job#, Vsl/Boat name, Barge(s) (use a dash if none), Operation (LOAD / DISCH / XFER — this drives the volume math), Cargo, Port, S/T(s), VEF, Status, ETA, and the Boat link. The VEF formats itself to four decimal places when you leave the field. ETA uses the same free date-time format as Movement Times (bare times pick up the auto-date) and places the job on the Job Board schedule timeline.</p>
+<p>Fill BV Job#, Vsl/Boat name, Barge(s) (use a dash if none), Operation (LOAD / DISCH / XFER — this drives the volume math), Cargo, Units, Port, S/T(s), VEF, Status, ETA, and the Boat link. <b>Units</b> (BBLS, GALS, MT, LT, M3) prints after the quantities in the Volume comparison, ETF and Load / discharge rate; leave it on &mdash; to print no unit. The VEF formats itself to four decimal places when you leave the field. ETA uses the same free date-time format as Movement Times (bare times pick up the auto-date) and places the job on the Job Board schedule timeline.</p>
+<h4>Import report &mdash; fill the job from a BV report</h4>
+<p>Press <b>&#128196; Import report</b> (Job Information buttons). Drop a BV report PDF on the box, press <b>Choose PDF</b>, or paste text &mdash; a Time Log, a Summary of Figures, or an email with date-times in it &mdash; and press <b>Read pasted text</b>.</p>
+<ul>
+<li><b>What it reads:</b> the Time Log events become Movement times (inspector notified / arrived / inspection before Commenced go to the initial boxes, after it to the final (F) boxes), the shore tanks named on the gauging lines become S/T(s), and the Summary of Figures gives the shore figure, Vsl/Bg arrival and departure, a VEF other than 1.0000, and the per-barge open / close when there are two or more barges. It also picks up the BV Job#, Operation and Cargo from the report header.</li>
+<li><b>Review before anything changes:</b> a list shows each value next to what the job holds now. Empty fields are ticked; values that differ from what you typed are unticked &mdash; tick them to replace. Values that already match are left out.</li>
+<li><b>Other lines with a time</b> (key meeting, H2S check, sampling&hellip;) are listed at the bottom: pick a time box for any of them, or <b>Custom time</b>, or leave them on skip.</li>
+<li>On a multi-parcel job the values go to the parcel you are on (the shared vessel / tow times to the whole job).</li>
+<li>The PDF is read on your device and never uploaded or stored. A scanned PDF (a picture of a page) has no text to read; paste the times instead. The PDF reader loads from the internet the first time you use it.</li>
+</ul>
 <h4>Parcels &mdash; more than one cargo</h4>
 <p>When a vessel or tow works several cargoes, press <b>&#43; Add parcel</b> in the Parcels card (just under Job Information). Your first cargo becomes Parcel 1 and the new one Parcel 2; add as many as you need.</p>
 <ul>
 <li><b>Entered once for the whole job:</b> BV Job#, boat, barges, port, VEF, status, ETA, and the vessel / tow movement times (arrival, NOR, docking, initial inspection, release).</li>
-<li><b>Each parcel has its own:</b> Cargo, Operation, S/T(s), hose on/off, shore tank opened/closed, commenced / suspended / resumed / completed, final inspection times, custom times, Volume comparison, both ETF calculators and the Load/Discharge rate. Optional <b>Barge(s) for this parcel</b> and <b>BV Job# for this parcel</b> cover tows where each barge carries a different grade, or a parcel nominated under its own job number &mdash; leave them blank to use the job&rsquo;s.</li>
+<li><b>Each parcel has its own:</b> Cargo, Operation, S/T(s), Units, hose on/off, shore tank opened/closed, commenced / suspended / resumed / completed, final inspection times, custom times, Volume comparison, both ETF calculators and the Load/Discharge rate. Optional <b>Barge(s) for this parcel</b> and <b>BV Job# for this parcel</b> cover tows where each barge carries a different grade, or a parcel nominated under its own job number &mdash; leave them blank to use the job&rsquo;s.</li>
 <li><b>Switching parcels:</b> tap a parcel tab in the Parcels card, or use the parcel picker in the Movement times / Volume / ETF / Rate headers. Those sections always show the parcel named in their header.</li>
 <li><b>Remove Parcel</b> deletes that parcel&rsquo;s cargo, times and figures. Removing down to one parcel turns the job back into a normal one-cargo job.</li>
 </ul>
@@ -3529,7 +4228,6 @@ const HELP_USING = `
 <li><b>Save Boat:</b> with the boat name and boat link filled, press Save Boat. The pair is stored in your boat library (and syncs to your other devices when the sync dot is green).</li>
 <li><b>Manage operations:</b> add your own operations (e.g. SAMPLE) to the Operation dropdown, rename or delete them. LOAD, DISCH and XFER are built in. Added operations use absolute (XFER-style) volume math. Synced like boats and ports.</li>
 <li><b>Save Port / Manage ports:</b> with the Port filled, press Save Port to add it to your port library (synced like boats). The Port field then offers type-ahead from your saved list. Manage ports opens the library to rename, Use, or delete entries; deleting never changes any job.</li>
-<li><b>Update History:</b> a running log in the Job Information card, just below the Save Boat buttons. Each time you press <b>Create image</b> a <code>Sent M/D/YY at HHMM</code> line is recorded, newest at top. Because one image serves every customer on that update, pressing Open email once per customer afterwards adds no extra lines — one update, one entry. Tap the field to edit it in place — press Enter for a new line, then click away to save. Entries list in columns of 10, filling top-down before starting a new column to the right; past 40 entries the columns lengthen rather than adding more. When it has at least one line it prints at the bottom of the update image, under the map.</li>
 <li><b>Recall a boat:</b> start typing in Vsl/Boat name — saved names appear as suggestions. Pick one (or finish typing an exact saved name) and the Boat link fills in automatically and the live map refreshes.</li>
 <li><b>Manage boats:</b> opens the library. Edit a name or link in place (saves when you leave the field) or delete with the &#215; button. Deleting a saved boat never changes any job.</li>
 </ul>
@@ -3541,6 +4239,7 @@ const HELP_USING = `
 <li><b>Subject:</b> press Generate Subject Line. Format: REF# - UPDATE - BARGES (BOAT) - OPERATION - CARGO - PORT - JOB#. Barges only appear when the barge field has content other than a dash. Edit freely after generating.</li>
 <li><b>Relay tag:</b> defaults to <code>*BV*</code> and is prepended to the subject when the email opens. It is the Power Automate trigger keyword. Clear it on a block if you never want the tag on that email.</li>
 <li><b>Saved clients:</b> with To / CC filled, press <b>Save Client</b> and name the set (e.g. "Vitol - Products Calcasieu"). On any job, press <b>Clients</b> to search the library and one-tap <b>Use</b> the addresses into that email block. Edit or delete saved clients in the same overlay; the library syncs across devices.</li>
+<li><b>&#128269; Find thread:</b> copies the block&rsquo;s <code>REF# &hellip;</code> to the clipboard. In Outlook (desktop, web or phone), click the search box (Ctrl+E on desktop), paste, open the latest email in the thread and press <b>Reply all</b>, then paste the image &mdash; every update stays in one thread. The same button sits on the Preview page for the email picked there.</li>
 <li><b>Add email / &#215;:</b> add more blocks (each with its own reference, addresses, and subject) or remove one.</li>
 <li><b>Parcels in this update</b> (multi-parcel jobs only): tick the parcels this client should see. A client with one parcel gets a normal one-cargo update for just their cargo (with that parcel&rsquo;s own barges / Job# if set); several ticked parcels give the vessel times once and a section per parcel. The generated subject follows the ticked parcels (e.g. <code>LOAD/DISCH - HS VTB/ULSD</code>), and a generated subject updates itself when you change the ticks. All ticked (the default) means new parcels are included automatically.</li>
 </ul>
@@ -3565,6 +4264,8 @@ const HELP_USING = `
 <li><b>Movement Difference:</b> LOAD = figure minus shore; DISCH = shore minus figure; XFER and any operation you add = absolute value, never negative.</li>
 <li><b>ACTIVE shore:</b> type ACTIVE (or any text) as the shore figure when the tank is active — it displays verbatim, the figure and w/VEF still calculate, and the differences show a dash.</li>
 <li>With a VEF entered, a second w/VEF column appears everywhere, dividing the figure by the VEF.</li>
+<li><b>Per-barge figures:</b> press <b>&#43; Per-barge figures</b> under the boxes to enter each barge&rsquo;s open (arrival) and close (departure). Rows start with the names in Barge(s); <b>&#43; Barge</b> adds one and &#215; removes one. The totals fill Vsl/Bg arrival and departure for you (those two boxes lock while the table has numbers), and &#9888; incomplete shows while a barge is missing a figure. <b>Remove per-barge figures</b> clears the table and unlocks the boxes, keeping the totals. On a multi-parcel job each parcel has its own table.</li>
+<li>Whether the per-barge table prints in the image is your choice per job: the <b>Per-barge figures</b> checkbox on the Preview page.</li>
 </ul>
 <h3>6. ETF calculators and Load/Discharge rate</h3>
 <ul>
@@ -3574,7 +4275,12 @@ const HELP_USING = `
 <li>These sections open collapsed unless they hold data. Toggle their appearance in the image with the checkboxes on the Preview page.</li>
 </ul>
 <h3>7. Operational Comments</h3>
-<p>Free text; line breaks are preserved. The <b>Update info as of</b> stamp resets to now every time you open the job (press Now to refresh it mid-session). Comments appear in the update image AND as the email body text under the as-of line.</p>
+<p>Free text; line breaks are preserved. The box grows and shrinks to fit everything you have typed, so long notes never hide behind a scroll bar. The <b>Update info as of</b> stamp resets to now every time you open the job (press Now to refresh it mid-session). Comments appear in the update image AND as the email body text under the as-of line.</p>
+<ul>
+<li><b>Quick phrases:</b> the buttons under the box insert a saved phrase on its own line, at the cursor (or at the end if you haven&rsquo;t clicked into the box).</li>
+<li><b>&#43; Save phrase</b> saves the text you have selected in the box; with nothing selected it asks you to type the phrase.</li>
+<li><b>Edit phrases</b> lets you reword, reorder (&#8593;) or delete them. Phrases sync across your devices like saved clients.</li>
+</ul>
 <h3>8. Live vessel map</h3>
 <ul>
 <li>Only <b>vesselfinder.com</b> links work — links from other tracking sites turn the field red and are refused by Save Boat. Paste any VesselFinder link — <code>?imo=</code>, <code>?mmsi=</code>, or a vessel-page address — and the live map appears within a second. Editing the link refreshes it.</li>
@@ -3583,8 +4289,9 @@ const HELP_USING = `
 </ul>
 <h3>9. Preview &amp; Send</h3>
 <ul>
-<li>Checkboxes at the top include or exclude Movement times, Volume comparison, ETF, and Load/discharge rate from the image; the Vsl/Boat &amp; Barge labels checkbox hides just those two label words (the vessel and barge names still print). With multiple email blocks, chips let you pick which email Open email uses &mdash; on a multi-parcel job the preview and image switch to that email&rsquo;s parcels.</li>
-<li><b>Create image</b> renders the update exactly as previewed — your print-range copy. Then: <b>Copy image</b>, <b>Share &#8594; Mail</b> (iPhone: image lands in the compose body), <b>Mail via Shortcut</b> (Apple: fully assembled email — see section 11), or <b>Save PNG</b>.</li>
+<li>Checkboxes at the top include or exclude Movement times, Volume comparison, Per-barge figures (when the job has them), ETF, and Load/discharge rate from the image; the Vsl/Boat &amp; Barge labels checkbox hides just those two label words (the vessel and barge names still print). With multiple email blocks, chips let you pick which email Open email uses &mdash; on a multi-parcel job the preview and image switch to that email&rsquo;s parcels.</li>
+<li><b>Create image</b> renders the update exactly as previewed and <b>copies it to your clipboard</b>, ready to paste into an email (Ctrl+V, or long-press &#8594; Paste). If the browser blocks the copy, the toast says so: press <b>Copy image</b>. The other options: <b>Share &#8594; Mail</b> (iPhone: image lands in the compose body), <b>Mail via Shortcut</b> (Apple: fully assembled email — see section 11), or <b>Save PNG</b>.</li>
+<li><b>Find thread</b> (under the email chips) copies that email&rsquo;s REF# for Outlook search, so you can Reply all to the latest email in the thread instead of starting a new one &mdash; see section 3.</li>
 <li><b>Open email</b> opens a message with To / CC / Subject (relay tag included) and the body text filled — AND auto-copies the image so it is one paste away (long-press &#8594; Paste on the phone, Ctrl/Cmd+V on desktop).</li>
 </ul>
 <h3>10. Data, sync, and backups</h3>
@@ -3925,6 +4632,7 @@ document.querySelectorAll(".dsec > .card-h").forEach(h => {
   h.addEventListener("click", (e)=>{
     if(e.target.closest("input, button, select, textarea, a, label")) return;
     h.parentElement.classList.toggle("closed");
+    if(!h.parentElement.classList.contains("closed")) autosizeAll(h.parentElement);
   });
 });
 try{ if(localStorage.getItem("bv_theme") === "dark") applyTheme(true); }catch(e){}
