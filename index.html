@@ -221,6 +221,63 @@ body.dark{scrollbar-color:#2A3450 #0F1830;}
     width:var(--tlw); margin-left:calc((100% - var(--tlw)) / 2);}
   body.viewer #timelineWrap{--tlgut:14px;}   /* view-only login has no Notes panel */
 }
+/* Boat map (V.3.0): a Job Board card with every job's boat at its terminal's spot */
+#fleetWrap .card-h{cursor:pointer; user-select:none; -webkit-user-select:none;}
+#fleetWrap.closed .card-h{border-bottom:0;}
+#fleetWrap.closed #fleetBody{display:none;}
+#fleetWrap.closed .chev{transform:rotate(-90deg);}
+#fleetMap{height:440px; position:relative; z-index:0; isolation:isolate; background:#DCE6F2; font-family:'Inter',system-ui,sans-serif;}
+@media(max-width:560px){ #fleetMap{height:330px;} .flbl{padding:1px 6px;} .flbl b{font-size:10px; line-height:12px;} .flbl i{font-size:9.5px; line-height:12px;} }
+#fleetMap.placing, #fleetMap.placing .leaflet-grab, #fleetMap.placing .leaflet-interactive{cursor:crosshair;}
+.fleetload{position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:1000; display:none; background:rgba(16,30,66,.88); color:#fff; font-size:12px; padding:4px 11px; border-radius:12px; pointer-events:none; white-space:nowrap;}
+.fleetmsg{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--label); font-size:13.5px; text-align:center; padding:20px;}
+#fleetPlaceBar{display:none; align-items:center; gap:10px; flex-wrap:wrap; background:var(--navy); color:#fff; padding:8px 14px; font-size:13px;}
+#fleetPlaceBar .btn{padding:4px 11px; font-size:12.5px; flex:none;}
+.fleetbar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 14px 0;}
+.fleetbar .seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden;}
+.fleetbar .seg button{border:0; background:#fff; padding:6px 12px; font-size:12.5px; color:var(--label);}
+.fleetbar .seg button + button{border-left:1px solid var(--line);}
+.fleetbar .seg button.on{background:var(--navy); color:#fff; font-weight:600;}
+.fleetbar .toggle{padding:5px 11px; font-size:12.5px;}
+.fleetbar #fleetFit{margin-left:auto;}
+#fleetUnplaced{padding:8px 14px 0; font-size:12.5px; color:var(--label); display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center;}
+#fleetUnplaced:empty{display:none;}
+#fleetUnplaced .fup{display:inline-flex; align-items:center; gap:6px;}
+#fleetUnplaced .btn{padding:3px 10px; font-size:12px;}
+#fleetBody .hintline{margin:8px 14px 12px;}
+.fleet-ic{background:none; border:0;}
+.fline{position:absolute; left:0; top:0; overflow:visible; pointer-events:none;}
+.fline line{stroke:#17203A; stroke-width:1.5; stroke-opacity:.55;}
+.fhub{position:absolute; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:#17203A; border:2px solid #fff; box-sizing:border-box;}
+.fpin{position:absolute; width:0; height:0;}
+.fpin.faded{opacity:.5;}
+.fdot{position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; box-sizing:border-box; cursor:pointer;}
+.fdot.along{background:var(--c); border:2px solid var(--cf); box-shadow:0 0 0 1.5px #fff, 0 1px 4px rgba(0,0,0,.35);}
+.fdot.wait{background:#fff; border:4px solid var(--c); box-shadow:0 0 0 1.5px var(--cf), 0 1px 4px rgba(0,0,0,.35);}
+.fdot.arr{width:26px; height:26px; margin:-13px 0 0 -13px; border:2.5px dashed var(--cr); background:rgba(255,255,255,.7);}
+.fdot.arr::after{content:""; position:absolute; left:50%; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; box-sizing:border-box; background:var(--c); border:1.5px solid var(--cf);}
+.flbl{position:absolute; top:0; transform:translateY(-50%); white-space:nowrap; background:#fff; border:2px solid var(--c); border-radius:8px; padding:2px 8px; font-family:'Inter',system-ui,sans-serif; color:#17203A; box-shadow:0 1px 4px rgba(0,0,0,.25); cursor:pointer;}
+.flbl b{display:block; font-weight:700; font-size:11px; line-height:13px;}
+.flbl i{display:block; font-style:normal; font-weight:500; font-size:10.5px; line-height:13px; color:#4A5878;}
+.flbl.r{left:18px;}
+.flbl.l{right:18px;}
+.fpop{font:13px/1.45 'Inter',system-ui,sans-serif; color:#17203A; min-width:210px;}
+.fpop .ft{font-weight:700; font-size:14px;}
+.fpop .fs{color:#5A6A8C; font-size:12px;}
+.fpop .fl{margin-top:4px;}
+.fpop .ftimes{margin-top:6px; font-size:12px; color:#3A4766;}
+.fpop .fbtns{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px;}
+.fpop .btn{padding:5px 10px; font-size:12.5px;}
+.fpop .fnote{font-size:11.5px; color:#8B98B5; margin-top:6px;}
+body.dark .fpop .btn:not(.btn-navy){background:#fff; color:#17203A; border-color:#DEE4F0;}
+body.dark .fleetbar .seg button{background:#1D2A4A; color:var(--ink);}
+body.dark .fleetbar .seg button.on{background:var(--navy); color:#fff;}
+body.dark #fleetMap{background:#0F1830;}
+@media(min-width:1280px){
+  #fleetWrap{--tlgut:248px; --tlw:max(100%, calc(var(--pagew, 100vw) - 2 * var(--tlgut)));
+    width:var(--tlw); margin-left:calc((100% - var(--tlw)) / 2);}
+  body.viewer #fleetWrap{--tlgut:14px;}
+}
 /* parcels (several cargoes on one vessel / tow) */
 .ptabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
 .ptab{border:1px solid var(--line); background:#fff; border-radius:20px; padding:7px 13px; font-size:13px; color:var(--ink); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
@@ -486,6 +543,14 @@ body.dark .fld input[readonly]{background:#16203A;}
   </div>
 </div>
 
+<div id="fleetLiveOverlay" style="display:none; position:fixed; inset:0; background:rgba(16,30,66,.45); z-index:80;">
+  <div class="card" style="max-width:720px; margin:60px auto 0; max-height:calc(100vh - 120px); overflow:auto;">
+    <div class="card-h" style="position:sticky; top:0; z-index:2; border-radius:13px 13px 0 0;"><h2 id="fleetLiveTitle">Live map</h2><button class="btn btn-sm" type="button" id="fleetLiveClose" style="margin-left:auto">Close</button></div>
+    <div id="fleetLiveBody"></div>
+    <div class="card-b" id="fleetLiveFoot" style="padding-top:10px; font-size:13px;"></div>
+  </div>
+</div>
+
 <div class="wrap">
 
   <!-- ============ JOBS LIST ============ -->
@@ -493,6 +558,20 @@ body.dark .fld input[readonly]{background:#16203A;}
     <div class="pagetitle">Job Board</div>
     <button class="btn btn-navy btn-block" id="btnNewJob" style="margin-top:12px">&#43;&nbsp; New job</button>
     <div class="searchbox"><input id="jobSearch" placeholder="Search job#, vessel, barge&hellip;"></div>
+    <div class="card" id="fleetWrap">
+      <div class="card-h" id="fleetHead"><h2>Boat map</h2><span class="tag" id="fleetCount"></span><span class="chev">&#9662;</span></div>
+      <div id="fleetBody">
+        <div id="fleetPlaceBar"><button class="btn btn-sm" type="button" id="fleetPlaceCancel">Cancel</button><span id="fleetPlaceTxt"></span></div>
+        <div id="fleetMap"></div>
+        <div class="fleetbar">
+          <span class="seg"><button type="button" data-fbase="chart">Chart</button><button type="button" data-fbase="street">Street</button><button type="button" data-fbase="sat">Satellite</button></span>
+          <label class="toggle" id="fleetDoneLbl"><input type="checkbox" id="fleetDone"> Show completed</label>
+          <button class="btn btn-sm" type="button" id="fleetFit">Fit all</button>
+        </div>
+        <div id="fleetUnplaced"></div>
+        <p class="hintline">Each boat sits at its terminal; the dot has its status color and changes shape with the times you log: dashed ring = arriving (ETA), hollow = waiting (N.O.R.T or Arrived), solid = alongside (Docked, Hose on, Working), faded = departed (for 12 h after Released). Tap a dot for the details and the live VesselFinder map. Street and Satellite: USGS. Chart: NOAA, not for navigation.</p>
+      </div>
+    </div>
     <button class="btn btn-sm" id="tlToggle" style="margin-top:12px;">Hide timeline &#9652;</button>
     <div class="card" id="timelineWrap">
       <div class="card-h"><h2>Schedule timeline</h2>
@@ -699,7 +778,7 @@ body.dark .fld input[readonly]{background:#16203A;}
 
 <script>
 "use strict";
-const APP_VERSION = "V.2.9.0";
+const APP_VERSION = "V.3.0.0";
 /* Update image render scale. Layout is 720px wide, so final PNG width = 720 * IMG_SCALE.
    1 => 720px (current, smallest readable). 1.25 => 900px. 1.5 => 1080px. 2 => 1440px (original, very large). */
 const IMG_SCALE = 1;
@@ -1596,6 +1675,496 @@ function vfEmbed(ids){
   return '<iframe class="mapframe" title="Live vessel map" scrolling="no" srcdoc="' + doc.replace(/"/g,"&quot;") + '"></iframe>';
 }
 
+/* ================= Boat map (V.3.0) =================
+   A Job Board card that puts every job's boat on one map. No tracking service: each boat is
+   drawn at its terminal's spot (saved once per port in the Ports list: port.lat / port.lon) and
+   its look comes from the job's status and the times logged so far. Leaflet is loaded from
+   cdnjs on first use; the background is NOAA's nautical chart (free, US government) with a
+   USGS road map and aerial photos as the alternatives. Nothing here writes to jobs. */
+const LEAFLET_JS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+const LEAFLET_CSS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+const NOAA_WMS = "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/WMSServer";
+const FLEET_EVT = {
+  nort:"NOR", arr:"Arrived", vEosp:"EOSP", vAnch:"Anchored", vAweigh:"Anchor aweigh", vPilot:"Pilot on board",
+  dInspArr:"Inspector arrived", vInspOnb:"Inspector on board", dCommInsp:"Inspection started", dCompInsp:"Inspection done",
+  dk:"Docked", dStOpen:"S/T opened", hoseOn:"Hose on", comm:"Commenced", suspend:"Suspended", resumed:"Resumed",
+  dInspNot2:"Inspector notified (F)", dInspArr2:"Inspector arrived (F)", vInspOnb2:"Inspector on board (F)",
+  comp:"Completed", dCommF:"Final inspection started", dCompF:"Final inspection done", hoseOff:"Hose off",
+  dStClose:"S/T closed", rlsd:"Released"
+};
+/* times that mean the boat is in port but not yet alongside, and times that mean it is alongside */
+const FLEET_WAIT = ["nort","arr","vEosp","vAnch","vAweigh","vPilot","dInspArr","vInspOnb","dCommInsp","dCompInsp"];
+const FLEET_ALONG = ["dk","dStOpen","hoseOn","comm","suspend","resumed","dInspNot2","dInspArr2","vInspOnb2","comp","dCommF","dCompF","hoseOff","dStClose"];
+const FLEET_GONE_MS = 12 * 3600000;   /* a released boat stays (faded) this long */
+const fleet = { map:null, layer:null, base:null, baseKind:"", making:null, needFit:true, placing:null, lastQ:null, phoneOpen:false };
+let leafletReady = null;
+function loadLeaflet(){
+  if(window.L && window.L.map) return Promise.resolve(window.L);
+  if(!leafletReady) leafletReady = new Promise((res, rej) => {
+    let jsOk = false, cssOk = false, failed = false;
+    const done = ()=>{ if(jsOk && cssOk) res(window.L); };
+    const fail = ()=>{ if(failed) return; failed = true; leafletReady = null; css.remove(); sc.remove(); rej(new Error("The map didn't load — check the internet connection")); };
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = LEAFLET_CSS;
+    css.onload = ()=>{ cssOk = true; done(); };
+    css.onerror = fail;
+    const sc = document.createElement("script");
+    sc.src = LEAFLET_JS;
+    sc.onload = ()=>{ if(window.L && window.L.map){ jsOk = true; done(); } else fail(); };
+    sc.onerror = fail;
+    document.head.appendChild(css);
+    document.head.appendChild(sc);
+  });
+  return leafletReady;
+}
+function fleetIsPhone(){ return window.matchMedia("(max-width:560px)").matches; }
+function fleetOpen(){
+  if(fleetIsPhone()) return fleet.phoneOpen;   /* phone: starts collapsed on every visit */
+  return localStorage.getItem("bv_fleet_open") !== "0";
+}
+function fleetShowDone(){ return localStorage.getItem("bv_fleet_done") === "1"; }
+function fleetAgo(ms){
+  const m = Math.round(ms / 60000);
+  if(m < 1) return "just now";
+  if(m < 60) return m + "m ago";
+  const h = Math.floor(m / 60);
+  if(h < 48) return h + "h ago";
+  return Math.floor(h / 24) + "d ago";
+}
+function fleetIn(ms){
+  const m = Math.ceil(ms / 60000);
+  if(m < 60) return m + "m";
+  const h = Math.floor(m / 60), mm = m % 60;
+  if(h < 24) return h + "h" + (mm ? " " + mm + "m" : "");
+  const d = Math.floor(h / 24), hh = h % 24;
+  return d + "d" + (hh ? " " + hh + "h" : "");
+}
+/* latest logged time for a key across the job and its parcels (parcel times live in j.parcels);
+   a time more than 30 min in the future is treated as a typo and ignored */
+function fleetTime(j, k, now){
+  const vals = [j[k]].concat((Array.isArray(j.parcels) ? j.parcels : []).map(p => p ? p[k] : ""));
+  let best = null;
+  vals.forEach(v => {
+    const t = parseFreeTime(v);
+    if(t != null && t <= now + 1800000 && (best == null || t > best)) best = t;
+  });
+  return best;
+}
+function fleetLatest(j, keys, now){
+  let best = null;
+  keys.forEach(k => {
+    const t = fleetTime(j, k, now);
+    if(t != null && (!best || t >= best.t)) best = {k, t};
+  });
+  return best;
+}
+/* where the boat is in its call: arr (arriving), wait (N.O.R.T / arrived), along (alongside),
+   dep (released less than 12 h ago), gone (released longer ago) */
+function fleetPhase(j, now){
+  const rl = fleetTime(j, "rlsd", now);
+  if(rl != null) return {kind: (now - rl > FLEET_GONE_MS) ? "gone" : "dep", text: "Departed " + fleetAgo(now - rl)};
+  const al = fleetLatest(j, FLEET_ALONG, now);
+  if(al) return {kind:"along", text: FLEET_EVT[al.k] + " " + fleetAgo(now - al.t)};
+  const st = parseFloat(j.status);
+  if(st === 0) return {kind:"along", text:"Working"};
+  const nor = fleetTime(j, "nort", now);
+  if(nor != null) return {kind:"wait", text: "NOR " + fleetAgo(now - nor)};
+  const wt = fleetLatest(j, FLEET_WAIT, now);
+  if(wt) return {kind:"wait", text: FLEET_EVT[wt.k] + " " + fleetAgo(now - wt.t)};
+  if(!isNaN(st) && st >= 2) return {kind:"along", text:""};
+  const eta = parseFreeTime(j.jEta);
+  if(eta != null) return {kind:"arr", text: "ETA " + String(j.jEta).trim() + (eta > now ? " (in " + fleetIn(eta - now) + ")" : "")};
+  const etaTxt = String(j.jEta || "").trim();
+  return {kind:"arr", text: etaTxt ? "ETA " + etaTxt : "No ETA"};
+}
+function fleetLabel(j){
+  const bg = (j.barges && j.barges.trim() && j.barges.trim() !== "-") ? " (" + j.barges.trim() + ")" : "";
+  return {l1: (j.vessel || j.jobNo || "Untitled") + bg,
+          l2: [jobOpsCargo(j).cargo, String(j.port || "").trim()].filter(x => x && String(x).trim()).join(" · ")};
+}
+function fleetSpot(name){
+  const p = findPort(name);
+  return (p && typeof p.lat === "number" && typeof p.lon === "number" && isFinite(p.lat) && isFinite(p.lon)) ? p : null;
+}
+function fleetSearchQ(){ return String((document.getElementById("jobSearch") || {}).value || "").toLowerCase(); }
+/* the jobs to draw, the ports still without a spot, and the jobs with no Port */
+function fleetItems(){
+  const q = fleetSearchQ();
+  const showDone = fleetShowDone();
+  const now = Date.now();
+  const placed = [], unplaced = {}, noPort = [];
+  state.jobs.forEach(j => {
+    if(q && ![j.jobNo,j.vessel,j.barges,j.port,j.cargo,j.operation,jobOpsCargo(j).extra].join(" ").toLowerCase().includes(q)) return;
+    const st = parseFloat(j.status);
+    const active = isNaN(st) || st < 2;
+    const ph = fleetPhase(j, now);
+    if(!showDone && (!active || ph.kind === "gone")) return;
+    const port = String(j.port || "").trim();
+    if(!port){ noPort.push(j); return; }
+    const spot = fleetSpot(port);
+    if(!spot){
+      const key = port.toLowerCase();
+      (unplaced[key] = unplaced[key] || {name: port, n: 0}).n++;
+      return;
+    }
+    placed.push({j, ph, spot, faded: !active || ph.kind === "dep" || ph.kind === "gone"});
+  });
+  return {placed, unplaced: Object.values(unplaced).sort((a,b)=> a.name.localeCompare(b.name)), noPort};
+}
+function renderFleet(){
+  const wrap = document.getElementById("fleetWrap");
+  if(!wrap) return;
+  const data = fleetItems();
+  const nUn = data.unplaced.reduce((a, u) => a + u.n, 0) + data.noPort.length;
+  const nP = data.placed.length;
+  document.getElementById("fleetCount").textContent = (nP || nUn)
+    ? nP + " boat" + (nP === 1 ? "" : "s") + (nUn ? " · " + nUn + " not on map" : "") : "";
+  const up = document.getElementById("fleetUnplaced");
+  const parts = data.unplaced.map(u => '<span class="fup">' + esc(u.name) + " (" + u.n + " job" + (u.n === 1 ? "" : "s") + ")" +
+    (fb.viewOnly ? "" : '<button class="btn btn-sm" type="button" data-fplace="' + esc(u.name) + '">Place</button>') + "</span>");
+  if(data.noPort.length) parts.push('<span class="fup">' + data.noPort.length + " job" + (data.noPort.length === 1 ? "" : "s") + " with no Port</span>");
+  up.innerHTML = parts.length ? "<b>Not on map:</b> " + parts.join("") :
+    (nP ? "" : '<span class="fup">No ' + (fleetShowDone() ? "" : "active ") + "jobs to show.</span>");
+  up.querySelectorAll("[data-fplace]").forEach(b => b.onclick = ()=> fleetStartPlacing(b.dataset.fplace));
+  const open = fleetOpen();
+  wrap.classList.toggle("closed", !open);
+  if(!open) return;
+  if(!fleet.map){ fleetMakeMap(); return; }
+  const q = fleetSearchQ();
+  if(q !== fleet.lastQ){ fleet.lastQ = q; fleet.needFit = true; }
+  fleetDraw(data.placed);
+  const el = document.getElementById("fleetMap");
+  if(el.offsetWidth > 0){
+    fleet.map.invalidateSize();
+    if(fleet.needFit && data.placed.length){ fleet.needFit = false; fleetFit(data.placed); }
+  }
+}
+function fleetMakeMap(){
+  if(fleet.making) return;
+  const el = document.getElementById("fleetMap");
+  el.innerHTML = '<div class="fleetmsg">Loading the map&hellip;</div>';
+  fleet.making = loadLeaflet().then(L => {
+    el.innerHTML = "";
+    fleet.map = L.map(el, {worldCopyJump:true, minZoom:3, maxZoom:18});
+    const ld = document.createElement("div");
+    ld.className = "fleetload"; ld.id = "fleetLoad";
+    el.appendChild(ld);
+    fleet.map.setView([29.55, -94.95], 9);
+    fleet.layer = L.layerGroup().addTo(fleet.map);
+    fleet.map.on("click", fleetMapClick);
+    fleet.map.on("zoomend", ()=>{ if(fleet.lastItems) fleetDraw(fleet.lastItems); });
+    fleetSetBase(fleetSavedBase(), true);
+    fleet.making = null;
+    fleet.needFit = true;
+    renderFleet();
+  }).catch(err => {
+    fleet.making = null;
+    el.innerHTML = '<div class="fleetmsg"><span>' + esc(err && err.message ? err.message : "The map didn't load") + '</span><button class="btn btn-sm" type="button" id="fleetRetry">Try again</button></div>';
+    const r = document.getElementById("fleetRetry");
+    if(r) r.onclick = (e)=>{ e.stopPropagation(); renderFleet(); };
+  });
+}
+const USGS_TILES = "https://basemap.nationalmap.gov/arcgis/rest/services/";
+const FLEET_BASES = ["chart", "street", "sat"];
+function fleetSavedBase(){
+  const k = localStorage.getItem("bv_fleet_base");
+  return FLEET_BASES.includes(k) ? k : "street";
+}
+function fleetMakeBase(kind){
+  if(kind === "street" || kind === "sat"){
+    /* USGS The National Map: US government, public domain, no key; tiles exist up to zoom 16
+       and are enlarged past that */
+    const svc = kind === "sat" ? "USGSImageryOnly" : "USGSTopo";
+    const ul = L.tileLayer(USGS_TILES + svc + "/MapServer/tile/{z}/{y}/{x}", {maxNativeZoom:16, maxZoom:18,
+      attribution: (kind === "sat" ? "Imagery: " : "Map: ") +
+        '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS The National Map</a>'});
+    fleetLoadBadge(ul, "Loading the map…");
+    let uok = 0, ubad = 0, told = false;
+    ul.on("tileload", ()=>{ uok++; });
+    ul.on("tileerror", ()=>{
+      ubad++;
+      if(!told && uok === 0 && ubad >= 4 && fleet.base === ul){ told = true; toast("The USGS map didn't answer — try Chart"); }
+    });
+    return ul;
+  }
+  const lyr = L.tileLayer.wms(NOAA_WMS, {layers:"0,1,2,3,4,5,6,7,8,9,10,11,12", format:"image/png", transparent:false,
+    version:"1.3.0", maxZoom:18, tileSize:512,
+    attribution:'Chart: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a> &middot; not for navigation'});
+  let ok = 0, bad = 0;
+  fleetLoadBadge(lyr, "Loading the NOAA chart\u2026 (Street is quicker if it's slow)");
+  lyr.on("tileload", ()=>{ ok++; });
+  lyr.on("tileerror", ()=>{
+    bad++;
+    /* the chart service is down or blocked: fall back to the street map for this visit only */
+    if(ok === 0 && bad >= 4 && fleet.base === lyr){
+      toast("The NOAA chart didn't answer — showing the street map");
+      fleetSetBase("street", false, true);
+    }
+  });
+  return lyr;
+}
+function fleetLoadBadge(lyr, text){
+  lyr.on("loading", ()=>{ const b = document.getElementById("fleetLoad"); if(b && fleet.base === lyr){ b.textContent = text; b.style.display = "block"; } });
+  lyr.on("load", ()=>{ const b = document.getElementById("fleetLoad"); if(b && fleet.base === lyr) b.style.display = "none"; });
+}
+function fleetSetBase(kind, initial, auto){
+  if(!fleet.map) return;
+  if(fleet.base) fleet.map.removeLayer(fleet.base);
+  const ldb = document.getElementById("fleetLoad");
+  if(ldb) ldb.style.display = "none";
+  fleet.baseKind = kind;
+  fleet.base = fleetMakeBase(kind);   /* set before addTo: its "loading" event fires during addTo */
+  fleet.base.addTo(fleet.map);
+  if(!initial && !auto) localStorage.setItem("bv_fleet_base", kind);
+  fleetMarkBase();
+}
+function fleetMarkBase(){
+  const k = fleet.baseKind || fleetSavedBase();
+  document.querySelectorAll("[data-fbase]").forEach(b => b.classList.toggle("on", b.dataset.fbase === k));
+}
+function fleetFit(items){
+  if(!fleet.map) return;
+  const pts = items.map(it => [it.spot.lat, it.spot.lon]);
+  if(!pts.length) return;
+  const w = document.getElementById("fleetMap").offsetWidth || 600;
+  /* labels hang off to the right of the pins: keep room for them */
+  const lw = Math.max(0, ...items.map(it => it._w || fleetTextW(fleetLabel(it.j))));
+  const right = Math.round(Math.min(lw + 60, w * (w < 560 ? 0.55 : 0.6)));
+  const b = L.latLngBounds(pts);
+  if(pts.length === 1 || b.getNorthEast().equals(b.getSouthWest())){
+    fleet.map.setView(pts[0], 12, {animate:false});
+    fleet.map.panBy([Math.round(right / 2) - 20, 0], {animate:false});
+  } else {
+    fleet.map.fitBounds(b, {paddingTopLeft:[50, 50], paddingBottomRight:[right, 50], maxZoom:12, animate:false});
+  }
+  /* the fit only knows the terminals: lay the labels out at this zoom, then slide the map so the
+     stacks of labels sit inside the frame too (left and top first if they can't all fit) */
+  fleetDraw(items);
+  const bx = fleet.boxes || [];
+  if(!bx.length) return;
+  const map = fleet.map, sz = map.getSize(), pad = 8;
+  let l = Infinity, t = Infinity, r = -Infinity, bt = -Infinity;
+  bx.forEach(x => {
+    const a = map.layerPointToContainerPoint(L.point(x.l, x.t)), z = map.layerPointToContainerPoint(L.point(x.r, x.b));
+    l = Math.min(l, a.x); t = Math.min(t, a.y); r = Math.max(r, z.x); bt = Math.max(bt, z.y);
+  });
+  let dx = 0, dy = 0;
+  if(l < pad) dx = l - pad; else if(r > sz.x - pad) dx = Math.min(r - (sz.x - pad), l - pad);
+  if(t < pad) dy = t - pad; else if(bt > sz.y - pad) dy = Math.min(bt - (sz.y - pad), t - pad);
+  if(dx || dy) map.panBy([Math.round(dx), Math.round(dy)], {animate:false});
+}
+/* label width in screen pixels, for the layout (matches .flbl: border 2 + padding 8, or 6 on phones) */
+function fleetTextW(lb){
+  const c = fleetTextW.c || (fleetTextW.c = document.createElement("canvas").getContext("2d"));
+  const phone = fleetIsPhone();
+  c.font = "700 " + (phone ? 10 : 11) + "px Inter, system-ui, sans-serif";
+  let w = c.measureText(lb.l1).width;
+  if(lb.l2){ c.font = "500 " + (phone ? 9.5 : 10.5) + "px Inter, system-ui, sans-serif"; w = Math.max(w, c.measureText(lb.l2).width); }
+  return Math.ceil(w) + (phone ? 16 : 20);
+}
+/* Layout, redone at every zoom. Each terminal starts as its own group; a lone boat sits on its
+   terminal with the label to the right. Groups whose drawn boxes (dots + labels) would overlap are
+   merged until nothing overlaps; a merged group's boats stack in one column to the right, each
+   with a leader line back to its own terminal (a dark dot). Zooming in pulls them apart again. */
+function fleetDraw(items){
+  if(!fleet.layer || !fleet.map) return;
+  fleet.layer.clearLayers();
+  fleet.lastItems = items;
+  fleet.boxes = [];
+  const map = fleet.map;
+  const S = fleetIsPhone() ? 34 : 38, DX = 34, HS = Math.ceil(S / 2);
+  const spots = new Map();
+  items.forEach(it => {
+    const key = it.spot.lat.toFixed(5) + "," + it.spot.lon.toFixed(5);
+    if(!spots.has(key)) spots.set(key, {ll: L.latLng(it.spot.lat, it.spot.lon), list: []});
+    spots.get(key).list.push(it);
+  });
+  const sp = [...spots.values()];
+  sp.forEach(t => {
+    t.pt = map.latLngToLayerPoint(t.ll);
+    t.list.forEach(it => { it._lbl = fleetLabel(it.j); it._w = fleetTextW(it._lbl); });
+  });
+  const stNum = it => { const v = parseFloat(it.j.status); return isNaN(v) ? 99 : v; };
+  const lay = c => {
+    const jobs = [];
+    c.spots.forEach(t => t.list.forEach(it => jobs.push({it, t})));
+    jobs.sort((x, y) => (x.t.pt.y - y.t.pt.y) || (x.t.pt.x - y.t.pt.x) || (stNum(x.it) - stNum(y.it)) ||
+      String(x.it.j.vessel || "").localeCompare(String(y.it.j.vessel || "")));
+    const n = jobs.length;
+    const xs = c.spots.map(t => t.pt.x), ys = c.spots.map(t => t.pt.y);
+    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    c.many = n > 1;
+    const colX = c.many ? Math.max(...xs) + DX : jobs[0].t.pt.x;
+    jobs.forEach((jb, i) => { jb.x = colX; jb.y = c.many ? Math.round(cy + (i - (n - 1) / 2) * S) : jb.t.pt.y; });
+    c.jobs = jobs;
+    const lw = Math.max(...jobs.map(jb => jb.it._w));
+    c.box = {l: Math.min(...xs) - 14, r: colX + 18 + lw, t: Math.min(Math.min(...ys), jobs[0].y) - HS, b: Math.max(Math.max(...ys), jobs[n - 1].y) + HS};
+  };
+  const cl = sp.map(t => ({spots: [t]}));
+  cl.forEach(lay);
+  for(let merged = true; merged; ){
+    merged = false;
+    for(let i = 0; i < cl.length && !merged; i++){
+      for(let k = i + 1; k < cl.length; k++){
+        const A = cl[i].box, B = cl[k].box;
+        if(A.l < B.r && B.l < A.r && A.t < B.b && B.t < A.b){
+          cl[i].spots = cl[i].spots.concat(cl[k].spots);
+          cl.splice(k, 1);
+          lay(cl[i]);
+          merged = true;
+          break;
+        }
+      }
+    }
+  }
+  fleet.boxes = cl.map(c => c.box);
+  cl.forEach(c => {
+    if(c.many) c.spots.forEach(t => {
+      L.marker(t.ll, {icon: L.divIcon({className:"fleet-ic", html:'<div class="fhub"></div>', iconSize:[0,0]}),
+        interactive:false, keyboard:false, zIndexOffset:-200}).addTo(fleet.layer);
+    });
+    c.jobs.forEach(jb => {
+      const it = jb.it;
+      const pinLL = c.many ? map.layerPointToLatLng(L.point(jb.x, jb.y)) : jb.t.ll;
+      const code = String(it.j.status || "").split(" ")[0];
+      const sc = STATUS_COLORS[code] || {bg:"#ECEFF4", fg:"#5A6470"};   /* the same colours as the status chips */
+      const shape = it.ph.kind === "arr" ? "arr" : (it.ph.kind === "wait" ? "wait" : "along");
+      const line = c.many ? '<svg class="fline" width="1" height="1"><line x1="0" y1="0" x2="' + (jb.t.pt.x - jb.x) + '" y2="' + (jb.t.pt.y - jb.y) + '"/></svg>' : "";
+      const html = line + '<div class="fpin' + (it.faded ? " faded" : "") + '" style="--c:' + sc.bg + '; --cf:' + sc.fg + '; --cr:' + (/^#fff(fff)?$/i.test(sc.fg) ? sc.bg : sc.fg) + ';">' +
+        '<div class="fdot ' + shape + '"></div><div class="flbl r"><b>' + esc(it._lbl.l1) + "</b>" +
+        (it._lbl.l2 ? "<i>" + esc(it._lbl.l2) + "</i>" : "") + "</div></div>";
+      const m = L.marker(pinLL, {icon: L.divIcon({className:"fleet-ic", html, iconSize:[0,0]}), keyboard:false, riseOnHover:true,
+        zIndexOffset: it.faded ? -100 : 0});
+      m.on("click", ()=> fleetPopup(it, pinLL));
+      m.addTo(fleet.layer);
+    });
+  });
+}
+function fleetPopup(it, ll){
+  if(fleet.placing) return;
+  const j = it.j;
+  const bg = (j.barges && j.barges.trim() && j.barges.trim() !== "-") ? " (" + j.barges.trim() + ")" : "";
+  const lines = Array.from({length: parcelCount(j)}, (_, i) => ptarget(j, i))
+    .map(t => [t.operation, t.cargo, t.sts ? "S/T " + t.sts : ""].filter(x => x && String(x).trim()).join(" "))
+    .filter(Boolean);
+  const evts = [];
+  Object.keys(FLEET_EVT).forEach(k => {
+    [j[k]].concat((Array.isArray(j.parcels) ? j.parcels : []).map(p => p ? p[k] : "")).forEach(v => {
+      const t = parseFreeTime(v);
+      if(t != null) evts.push({l: FLEET_EVT[k], v: String(v).trim(), t});
+    });
+  });
+  evts.sort((a, b) => b.t - a.t);
+  const ids = vfIds(j.boatLink);
+  const live = !!(ids && isVFLink(j.boatLink));
+  const div = document.createElement("div");
+  div.className = "fpop";
+  div.innerHTML =
+    '<div class="ft">' + esc((j.vessel || j.jobNo || "Untitled") + bg) + "</div>" +
+    '<div class="fs">' + [j.jobNo, j.port].filter(x => x && String(x).trim()).map(esc).join(" &middot; ") + "</div>" +
+    '<div class="fl"><span class="chip" ' + chipStyle(j.status) + ">" + esc(j.status || "No status") + "</span> " + esc(it.ph.text) + "</div>" +
+    lines.map(x => '<div class="fl">' + esc(x) + "</div>").join("") +
+    (it.ph.kind !== "arr" && j.jEta && String(j.jEta).trim() ? '<div class="fl">ETA ' + esc(String(j.jEta).trim()) + "</div>" : "") +
+    (evts.length ? '<div class="ftimes">' + evts.slice(0, 3).map(e => esc(e.l) + " " + esc(e.v)).join("<br>") + "</div>" : "") +
+    '<div class="fbtns">' +
+      (fb.viewOnly ? "" : '<button class="btn btn-sm btn-navy" type="button" data-fp="open">Open job</button>') +
+      (live ? '<button class="btn btn-sm" type="button" data-fp="live">Live map</button>' : "") +
+      (fb.viewOnly ? "" : '<button class="btn btn-sm" type="button" data-fp="move">Move spot</button>') +
+    "</div>" +
+    (live ? "" : '<div class="fnote">No VesselFinder link on this job, so no live map.</div>');
+  div.querySelectorAll("[data-fp]").forEach(b => b.onclick = ()=>{
+    const act = b.dataset.fp;
+    fleet.map.closePopup();
+    if(act === "open") openJob(j.id);
+    else if(act === "live") fleetLive(j);
+    else if(act === "move") fleetStartPlacing(String(j.port || "").trim());
+  });
+  L.popup({offset: L.point(0, -6), maxWidth: 300, autoPanPadding: L.point(20, 20)})
+    .setLatLng(ll).setContent(div).openOn(fleet.map);
+}
+function fleetLive(j){
+  const ids = vfIds(j.boatLink);
+  if(!ids || !isVFLink(j.boatLink)) return;
+  const bg = (j.barges && j.barges.trim() && j.barges.trim() !== "-") ? " (" + j.barges.trim() + ")" : "";
+  document.getElementById("fleetLiveTitle").textContent = "Live map · " + (j.vessel || j.jobNo || "Untitled") + bg;
+  document.getElementById("fleetLiveBody").innerHTML = vfEmbed(ids);
+  document.getElementById("fleetLiveFoot").innerHTML =
+    '<a href="' + esc(j.boatLink) + '" target="_blank" rel="noopener">Open in VesselFinder &#8599;</a>' +
+    '<span style="color:var(--hint)"> &nbsp;&middot;&nbsp; ' + (ids.imo ? "IMO " + esc(ids.imo) : "MMSI " + esc(ids.mmsi)) + "</span>";
+  document.getElementById("fleetLiveOverlay").style.display = "block";
+}
+function fleetLiveClose(){
+  document.getElementById("fleetLiveOverlay").style.display = "none";
+  document.getElementById("fleetLiveBody").innerHTML = "";   /* stop the live map */
+}
+document.getElementById("fleetLiveClose").onclick = fleetLiveClose;
+document.getElementById("fleetLiveOverlay").addEventListener("click", (e)=>{ if(e.target.id === "fleetLiveOverlay") fleetLiveClose(); });
+function fleetStartPlacing(name){
+  if(fb.viewOnly || !name) return;
+  fleet.placing = name;
+  if(fleetIsPhone()) fleet.phoneOpen = true;
+  else localStorage.setItem("bv_fleet_open", "1");
+  const bar = document.getElementById("fleetPlaceBar");
+  document.getElementById("fleetPlaceTxt").innerHTML = "Tap the map where <b>" + esc(name) + "</b> is (zoom in first for a closer spot)";
+  bar.style.display = "flex";
+  renderFleet();
+  if(fleet.map) fleet.map.closePopup();
+  document.getElementById("fleetMap").classList.add("placing");
+  bar.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function fleetStopPlacing(){
+  fleet.placing = null;
+  document.getElementById("fleetPlaceBar").style.display = "none";
+  document.getElementById("fleetMap").classList.remove("placing");
+}
+function fleetMapClick(e){
+  if(!fleet.placing) return;
+  const name = fleet.placing;
+  fleetStopPlacing();
+  const ll = e.latlng.wrap();
+  const lat = Math.round(ll.lat * 100000) / 100000, lon = Math.round(ll.lng * 100000) / 100000;
+  let p = findPort(name);
+  if(!p){ p = {id: uid(), name: name}; ports.push(p); }
+  p.lat = lat; p.lon = lon;
+  persistPorts();
+  renderFleet();
+  toast("Spot saved for " + name);
+}
+document.getElementById("fleetPlaceCancel").onclick = fleetStopPlacing;
+document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && fleet.placing) fleetStopPlacing(); });
+document.getElementById("fleetHead").onclick = ()=>{
+  const open = !fleetOpen();
+  if(fleetIsPhone()) fleet.phoneOpen = open;
+  else localStorage.setItem("bv_fleet_open", open ? "1" : "0");
+  if(open) fleet.needFit = true;
+  else fleetStopPlacing();
+  renderFleet();
+};
+document.querySelectorAll("[data-fbase]").forEach(b => b.onclick = ()=>{
+  if(fleet.map) fleetSetBase(b.dataset.fbase);
+  else { localStorage.setItem("bv_fleet_base", b.dataset.fbase); fleetMarkBase(); }
+});
+fleetMarkBase();
+(function(){
+  const cb = document.getElementById("fleetDone"), lbl = document.getElementById("fleetDoneLbl");
+  cb.checked = fleetShowDone();
+  lbl.classList.toggle("on", cb.checked);
+  cb.onchange = ()=>{
+    localStorage.setItem("bv_fleet_done", cb.checked ? "1" : "0");
+    lbl.classList.toggle("on", cb.checked);
+    fleet.needFit = true;
+    renderFleet();
+  };
+})();
+document.getElementById("fleetFit").onclick = ()=>{ fleet.needFit = true; renderFleet(); };
+/* entering the Job Board: size the map to its (now visible) box and fit the pins */
+function fleetOnShow(){ fleet.needFit = true; renderFleet(); }
+/* keep "NOR 5h ago" / "ETA (in 3h)" current while the board stays open */
+setInterval(()=>{
+  const v = document.getElementById("view-jobs");
+  if(fleet.map && v && v.classList.contains("active") && fleetOpen() && !fleet.placing) renderFleet();
+}, 60000);
+
 /* ================= view switching ================= */
 function show(view){
   state.view = view;
@@ -1627,6 +2196,7 @@ function show(view){
     bar.style.display = "none";
   }
   if(view !== "edit") clearInterval(state._mapCdI);
+  if(view === "jobs") requestAnimationFrame(fleetOnShow);
   document.getElementById("notesFab").style.display = (view === "jobs" || view === "help") ? "flex" : "none";
   if(view !== "edit") document.getElementById("calcPanel").style.display = "none";
   document.getElementById("jobRail").classList.toggle("railon", view === "edit" || view === "preview");
@@ -1772,7 +2342,7 @@ document.getElementById("tlToggle").onclick = ()=>{
     document.documentElement.style.setProperty("--pagew", w + "px");
     clearTimeout(t);
     t = setTimeout(()=>{
-      if(state.view === "jobs") renderTimeline();
+      if(state.view === "jobs"){ renderTimeline(); if(fleet.map) fleet.map.invalidateSize(); }
       else if(state.view === "edit") autosizeAll(document.getElementById("view-edit"));
     }, 120);
   };
@@ -1782,6 +2352,7 @@ document.getElementById("tlToggle").onclick = ()=>{
 })();
 function renderJobs(){
   renderTimeline();
+  renderFleet();
   const q = (document.getElementById("jobSearch").value || "").toLowerCase();
   const list = document.getElementById("jobList");
   const jobs = state.jobs.slice().sort((a,b)=>{
@@ -4335,6 +4906,7 @@ function startSync(){
       persistPortsLocal();
       renderPortNames();
       if(state.view === "edit") renderBoatCtl();
+      else if(state.view === "jobs") renderFleet();
     }
   }, ()=>{});
   const opsRef = fb.db.collection("users").doc(fb.uid).collection("meta").doc("ops");
@@ -4504,6 +5076,12 @@ const HELP_USING = `
 <li><b>Search:</b> type any part of a job#, boat, barge, cargo, or port.</li>
 <li><b>Last update tracking:</b> pressing Open email (or Mail via Shortcut) stamps the job; the Job Information title shows "Last Update Sent" — tap it to edit or set the stamp manually, e.g. when an update went out through regular Outlook instead of the tool (with a pulsing &#9888; OVERDUE prefix past 16 hours) and each board row shows how long ago — green when fresh, amber past 12 hours, red and pulsing past 16. Overdue jobs also get a pulsing red dot on their timeline card. The clock stops once a job reaches 2.0 Completed or later.</li>
 <li><b>Schedule timeline:</b> under the search box — every job with an ETA appears as a status-colored card placed on a horizontal time grid (dates across the top, midnight/noon marks below) at its ETA; each card shows the boat and barges, then operation and cargo, Job# and ETA, is sized to fit its own text, and jobs stack down the board. Ten jobs show at once; beyond that the board scrolls vertically. The red line is now. Weekends are shaded; the Today button in its header jumps the view back to today. Tap a card to open the job. On the phone the timeline sits behind the Timeline button.</li>
+<li><b>Boat map:</b> the card at the top of the Job Board puts every job's boat on one map &mdash; a USGS road map (<b>Street</b>, the default). <b>Satellite</b> switches to USGS aerial photos (handy for setting a terminal's spot right on its dock) and <b>Chart</b> to NOAA's nautical chart; the choice is remembered on each device. There is no tracking service behind it: each boat sits at its <b>terminal's spot</b> and its look comes from the status and the times you log &mdash; <b>dashed ring</b> = arriving (shows the ETA and how long until it), <b>hollow</b> = waiting (after N.O.R.T or Arrived, e.g. "NOR 5h ago"), <b>solid</b> = alongside (Docked, Hose on, Commenced, or status 0.0 Working, with the latest time logged), <b>faded</b> = departed, shown for 12 hours after Released. Each dot has the job's status color, the same as its status chip. Its label shows the boat and barges, then the cargo and terminal; several jobs at one terminal stack beside it, each with a line back to the terminal.
+<ul>
+<li><b>Placing a terminal:</b> ports without a spot are listed under the map (<b>Not on map</b>). Press <b>Place</b>, zoom in (Satellite helps), and tap the map where the terminal is &mdash; every job with that Port uses the spot from then on, on all your devices. To correct one, tap a pin, <b>Move spot</b>, and tap the new place.</li>
+<li><b>Tap a dot</b> for the job's status, ETA and latest times, <b>Open job</b>, and <b>Live map</b> &mdash; the boat's real position from its VesselFinder link.</li>
+<li>The map shows active jobs (0.0 and 1.x). <b>Show completed</b> adds 2.0 and later, faded. It follows the search box, and zooms to fit every pin when the Job Board opens (<b>Fit all</b> does it again). On the phone it starts folded &mdash; tap its title bar to open it.</li>
+</ul></li>
 <li><b>Delete all completed:</b> when any job sits at 8.0 Job Completed, a red button appears under the list — one confirm deletes them all. Export a backup first (menu &#8942;) if you want to keep records.</li>
 </ul>
 <h3>2. Job Information section</h3>
@@ -4530,7 +5108,7 @@ const HELP_USING = `
 <ul>
 <li><b>Save Boat:</b> with the boat name and boat link filled, press Save Boat. The pair is stored in your boat library (and syncs to your other devices when the sync dot is green).</li>
 <li><b>Manage operations:</b> add your own operations (e.g. SAMPLE) to the Operation dropdown, rename or delete them. LOAD, DISCH and XFER are built in. Added operations use absolute (XFER-style) volume math. Synced like boats and ports.</li>
-<li><b>Save Port / Manage ports:</b> with the Port filled, press Save Port to add it to your port library (synced like boats). The Port field then offers type-ahead from your saved list. Manage ports opens the library to rename, Use, or delete entries; deleting never changes any job.</li>
+<li><b>Save Port / Manage ports:</b> with the Port filled, press Save Port to add it to your port library (synced like boats). The Port field then offers type-ahead from your saved list. Manage ports opens the library to rename, Use, or delete entries; deleting never changes any job. A port's Boat map spot stays with it when renamed and goes with it when deleted.</li>
 <li><b>Recall a boat:</b> start typing in Vsl/Boat name — saved names appear as suggestions. Pick one (or finish typing an exact saved name) and the Boat link fills in automatically and the live map refreshes.</li>
 <li><b>Manage boats:</b> opens the library. Edit a name or link in place (saves when you leave the field) or delete with the &#215; button. Deleting a saved boat never changes any job.</li>
 </ul>
